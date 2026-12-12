@@ -4,7 +4,7 @@ import org.wpilib.command2.Command;
 import org.wpilib.command2.CommandScheduler;
 import org.wpilib.command2.InstantCommand;
 
-import frc.lib.logging.LoggableSubsystem;
+import frc.lib.core.LoggableSubsystem;
 
 public class DriverAssist extends LoggableSubsystem {
 

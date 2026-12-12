@@ -17,8 +17,8 @@ import com.pathplanner.lib.path.PathPlannerPath;
 import com.pathplanner.lib.path.Waypoint;
 
 import frc.lib.subsystem.DriverAssist;
-import frc.lib.subsystem.SwerveDrive;
-import frc.lib.subsystem.SwerveDrive.SwerveConstraints;
+import frc.lib.subsystem.swerve.SwerveDrive;
+import frc.lib.subsystem.swerve.SwerveDrive.SwerveConstraints;
 
 public class AutoSwerveAlignmentCommand extends DeferredCommand {
     public AutoSwerveAlignmentCommand(SwerveDrive drivetrain, SwerveConstraints swerveConstraints,

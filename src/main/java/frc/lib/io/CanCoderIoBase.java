@@ -1,28 +1,22 @@
 package frc.lib.io;
 
-import static org.wpilib.units.Units.Rotations;
-
-import org.wpilib.units.measure.Angle;
-
 import org.littletonrobotics.junction.AutoLog;
 import org.littletonrobotics.junction.inputs.LoggableInputs;
+import org.wpilib.math.geometry.Rotation2d;
 
-import frc.lib.component.AngleSensor;
-import frc.lib.logging.LoggableIo;
+import frc.lib.core.LoggableIo;
 
-public class CanCoderIoBase extends LoggableIo<CanCoderIoBase.CanCoderIoInputs> implements AngleSensor {
+public class CanCoderIoBase extends LoggableIo<CanCoderIoBase.CanCoderIoInputs> {
     @AutoLog
     public static abstract class CanCoderIoInputs implements LoggableInputs {
-        public Angle rawAngle = Rotations.of(0);
+        public Rotation2d rawAngle = Rotation2d.ZERO;
     }
 
     public CanCoderIoBase() {
         super(new CanCoderIoInputsAutoLogged());
     }
 
-    @Override
-    public Angle getAngle() {
+    public Rotation2d getAngle() {
         return getInputs().rawAngle;
     }
-
 }

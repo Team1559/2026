@@ -28,7 +28,7 @@ public class WiggleIntakeCommand extends Command {
             intake.moveElbowUp();
             lastKnownTime = currentTime;
         //No longer brings intake all the way up, just makes it not "Down", better for new hopper
-        } else if (!intake.isAtLowerLimit() ||  currentTime > lastKnownTime + 0.5) { 
+        } else if (!intake.isAtLowerLimit() ||  currentTime > lastKnownTime + 0.5) {
             intake.moveElbowDown();
             lastKnownTime = currentTime;
         }

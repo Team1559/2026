@@ -3,21 +3,16 @@ package frc.lib.io;
 import static org.wpilib.units.Units.RPM;
 import static org.wpilib.units.Units.Volts;
 
+import org.littletonrobotics.junction.AutoLog;
+import org.littletonrobotics.junction.inputs.LoggableInputs;
 import org.wpilib.units.Units;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.Voltage;
 
-import org.littletonrobotics.junction.AutoLog;
-import org.littletonrobotics.junction.inputs.LoggableInputs;
+import frc.lib.core.LoggableIo;
 
-import frc.lib.component.AngleComponent;
-import frc.lib.component.AngularVelocityComponent;
-import frc.lib.component.VoltageComponent;
-import frc.lib.logging.LoggableIo;
-
-public class SparkFlexIoBase extends LoggableIo<SparkFlexIoBase.SparkFlexIoInputs>
-        implements AngularVelocityComponent, AngleComponent, VoltageComponent {
+public class SparkFlexIoBase extends LoggableIo<SparkFlexIoBase.SparkFlexIoInputs> {
     private static final String ACTIVE = "Active";
 
     @AutoLog
@@ -33,41 +28,34 @@ public class SparkFlexIoBase extends LoggableIo<SparkFlexIoBase.SparkFlexIoInput
         super(new SparkFlexIoInputsAutoLogged());
     }
 
-    @Override
     public void neutralOutput() {
         // neutralOutput() Does not do anything in Replay Mode
         logger().debug(ACTIVE, false);
     }
 
-    @Override
     public void setVelocity(AngularVelocity setpoint) {
         logger().debug("VelocitySetpoint", setpoint)
                 .debug(ACTIVE, true);
     }
 
-    @Override
     public AngularVelocity getCurrentVelocity() {
         return getInputs().currentVelocity;
     }
 
-    @Override
     public Angle getAngle() {
         return getInputs().position;
     }
 
-    @Override
     public void setVoltage(Voltage voltage) {
         logger().debug("Voltage", voltage.in(Volts))
                 .debug(ACTIVE, true);
     }
 
-    @Override
     public void setAngle(Angle setpoint) {
         logger().debug("AngleSetpoint", setpoint)
                 .debug(ACTIVE, true);
     }
 
-    @Override
     public void setPercievedAngle(Angle angle) {
         // Doesn't do anything in Replay Mode
     }

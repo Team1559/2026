@@ -1,14 +1,12 @@
 package frc.lib.io;
 
-import org.wpilib.math.geometry.Rotation2d;
-
 import org.littletonrobotics.junction.AutoLog;
 import org.littletonrobotics.junction.inputs.LoggableInputs;
+import org.wpilib.math.geometry.Rotation2d;
 
-import frc.lib.component.Gyro;
-import frc.lib.logging.LoggableIo;
+import frc.lib.core.LoggableIo;
 
-public class Pigeon2IoBase extends LoggableIo<Pigeon2IoBase.GyroInputs> implements Gyro {
+public class Pigeon2IoBase extends LoggableIo<Pigeon2IoBase.GyroInputs> {
     @AutoLog
     public static abstract class GyroInputs implements LoggableInputs {
         public Rotation2d yaw = Rotation2d.ZERO;
@@ -20,17 +18,14 @@ public class Pigeon2IoBase extends LoggableIo<Pigeon2IoBase.GyroInputs> implemen
         super(new GyroInputsAutoLogged());
     }
 
-    @Override
     public Rotation2d getPitch() {
         return getInputs().pitch;
     }
 
-    @Override
     public Rotation2d getRoll() {
         return getInputs().roll;
     }
 
-    @Override
     public Rotation2d getYaw() {
         return getInputs().yaw;
     }

@@ -55,6 +55,7 @@ public class GenerateLoggerProcessor extends AbstractProcessor {
     }
 
     private void buildClass(TypeElement target) throws IOException {
+        String packageName = processingEnv.getElementUtils().getPackageOf(target).getQualifiedName().toString();
         TypeSpec.Builder classBuilder = TypeSpec.classBuilder("CustomLogger")
                 .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
                 .superclass(target.asType());
@@ -80,7 +81,7 @@ public class GenerateLoggerProcessor extends AbstractProcessor {
                 if ("recordOutput".equals(loggerMethod.getName())) {
                     MethodSpec.Builder methodBuilder = MethodSpec.methodBuilder(mode.name().toLowerCase())
                             .addModifiers(Modifier.PUBLIC)
-                            .returns(ClassName.get("frc.lib.logging", "CustomLogger"));
+                            .returns(ClassName.get(packageName, "CustomLogger"));
 
                     for (TypeVariable<Method> i : loggerMethod.getTypeParameters()) {
                         methodBuilder.addTypeVariable(TypeVariableName.get(i).withBounds(i.getBounds()));
@@ -127,7 +128,7 @@ public class GenerateLoggerProcessor extends AbstractProcessor {
             }
         }
 
-        JavaFile file = JavaFile.builder("frc.lib.logging", classBuilder.build()).build();
+        JavaFile file = JavaFile.builder(packageName, classBuilder.build()).build();
         file.writeTo(processingEnv.getFiler());
     }
 
@@ -138,7 +139,7 @@ public class GenerateLoggerProcessor extends AbstractProcessor {
 
     @Override
     public Set<String> getSupportedAnnotationTypes() {
-        return Set.of("frc.lib.logging.GenerateLogger");
+        return Set.of(GenerateLogger.class.getName());
     }
 
     enum LogMode {

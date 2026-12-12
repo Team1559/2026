@@ -10,8 +10,8 @@ import org.wpilib.command2.DeferredCommand;
 import org.littletonrobotics.junction.Logger;
 
 import frc.lib.command.LockedHeadingSwerveDriveCommand;
-import frc.lib.subsystem.SwerveDrive;
-import frc.lib.subsystem.SwerveDrive.SwerveConstraints;
+import frc.lib.subsystem.swerve.SwerveDrive;
+import frc.lib.subsystem.swerve.SwerveDrive.SwerveConstraints;
 
 public class NatesNinetyCommand extends DeferredCommand {
     private static final PIDController pid = new PIDController(30, 0, 0);

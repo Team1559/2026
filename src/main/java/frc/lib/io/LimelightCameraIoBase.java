@@ -3,8 +3,8 @@ package frc.lib.io;
 import org.littletonrobotics.junction.AutoLog;
 import org.littletonrobotics.junction.inputs.LoggableInputs;
 
-import frc.lib.component.AprilTagSensor;
-import frc.lib.logging.LoggableIo;
+import frc.lib.core.LoggableIo;
+import frc.lib.subsystem.vision.AprilTagSensor;
 
 public class LimelightCameraIoBase extends LoggableIo<LimelightCameraIoBase.VisionInputs> implements AprilTagSensor {
     @AutoLog

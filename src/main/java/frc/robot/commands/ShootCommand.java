@@ -10,7 +10,7 @@ import frc.robot.subsystems.Shooter2026;
 public class ShootCommand extends Command {
     private final Shooter2026 shooter;
     private final Supplier<Translation3d> targetSupplier;
-    
+
     private boolean canShoot = false;
     public ShootCommand(Shooter2026 shooter, Supplier<Translation3d> targetSupplier) {
         super();
@@ -25,7 +25,7 @@ public class ShootCommand extends Command {
         shooter.setShooting(false);
         canShoot = false;
     }
-    
+
     @Override
     public void execute() {
         shooter.setTargetFieldSpace(targetSupplier.get());

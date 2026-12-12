@@ -1,5 +1,6 @@
 package frc.lib.io;
 
+import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.units.measure.Angle;
 
 import com.ctre.phoenix6.StatusSignal;
@@ -22,6 +23,6 @@ public class CanCoderIoReal extends CanCoderIoBase{
     @Override
     protected void updateInputs(CanCoderIoInputs inputs) {
         angle.refresh();
-        inputs.rawAngle = angle.getValue();
+        inputs.rawAngle = new Rotation2d(angle.getValue());
     }
 }

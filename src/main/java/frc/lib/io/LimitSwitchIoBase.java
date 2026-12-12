@@ -3,10 +3,10 @@ package frc.lib.io;
 import org.littletonrobotics.junction.AutoLog;
 import org.littletonrobotics.junction.inputs.LoggableInputs;
 
-import frc.lib.component.BooleanSensor;
-import frc.lib.logging.LoggableIo;
+import frc.lib.core.LoggableIo;
+import frc.lib.transformer.Input;
 
-public class LimitSwitchIoBase extends LoggableIo<LimitSwitchIoBase.LimitSwitchIoInputs> implements BooleanSensor {
+public class LimitSwitchIoBase extends LoggableIo<LimitSwitchIoBase.LimitSwitchIoInputs> implements Input<Boolean> {
     @AutoLog
     public static abstract class LimitSwitchIoInputs implements LoggableInputs {
         public boolean atLimit = false;
@@ -17,7 +17,7 @@ public class LimitSwitchIoBase extends LoggableIo<LimitSwitchIoBase.LimitSwitchI
     }
 
     @Override
-    public boolean getAsBoolean() {
+    public Boolean get() {
         return getInputs().atLimit;
     }
 

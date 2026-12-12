@@ -1,46 +1,36 @@
 package frc.robot.subsystems;
 
-import java.util.Map;
 import java.util.function.Supplier;
-import org.wpilib.fields.FieldTag;
-import org.wpilib.fields.Fields;
-import org.wpilib.fields.Field;
 
 import org.littletonrobotics.junction.Logger;
+import org.wpilib.fields.Fields;
 import org.wpilib.math.geometry.Rotation2d;
 
-import frc.lib.component.AprilTagSensor;
+import frc.lib.core.LoggableGroup;
 import frc.lib.io.LimelightCameraIoBase;
 import frc.lib.io.LimelightCameraIoReal;
-import frc.lib.subsystem.SwerveDrive;
-import frc.lib.subsystem.Vision;
+import frc.lib.subsystem.swerve.SwerveDrive;
+import frc.lib.subsystem.vision.Vision;
 
 public class Vision2026 extends Vision {
-
     public Vision2026(SwerveDrive drivetrain) {
-        super("Vision", drivetrain, createCameras(drivetrain), Fields.FRC_2026_REBUILT_ANDY_MARK.loadField());
-    }
-
-    private static Map<String, AprilTagSensor> createCameras(SwerveDrive drivetrain) {
         Supplier<Rotation2d> yaw = () -> drivetrain.getPosition().getRotation();
 
-        AprilTagSensor frontStraight = makeCamera("limelight-fronts", yaw);
-        AprilTagSensor frontLeft = makeCamera("limelight-frontl", yaw);
-        AprilTagSensor backLeft = makeCamera("limelight-backl", yaw);
+        LimelightCameraIoBase frontStraight = makeCamera("limelight-fronts", yaw);
+        LimelightCameraIoBase frontLeft = makeCamera("limelight-frontl", yaw);
+        LimelightCameraIoBase backLeft = makeCamera("limelight-backl", yaw);
 
-        return Map.of(
-                "FrontStraight", frontStraight,
-                "FrontLeft", frontLeft,
-                "BackLeft", backLeft);
+        super("Vision", drivetrain, Fields.FRC_2026_REBUILT_ANDY_MARK.loadField(), frontStraight, frontLeft, backLeft);
+        addChild("Cameras", new LoggableGroup()
+            .addChild("FrontStraight", frontStraight)
+            .addChild("FrontLeft", frontLeft)
+            .addChild("BackLeft", backLeft));
     }
 
-    private static AprilTagSensor makeCamera(String hostname, Supplier<Rotation2d> yawSupplier) {
-        AprilTagSensor camera;
+    private static LimelightCameraIoBase makeCamera(String hostname, Supplier<Rotation2d> yawSupplier) {
         if (Logger.hasReplaySource()) {
-            camera = new LimelightCameraIoBase();
-        } else {
-            camera = new LimelightCameraIoReal(hostname, yawSupplier);
+            return new LimelightCameraIoBase();
         }
-        return camera;
+        return new LimelightCameraIoReal(hostname, yawSupplier);
     }
 }

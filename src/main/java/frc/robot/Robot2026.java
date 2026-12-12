@@ -16,9 +16,8 @@ import com.pathplanner.lib.auto.NamedCommands;
 
 import frc.lib.Robot;
 import frc.lib.command.JoystickSwerveDriveCommand;
-import frc.lib.logging.BaseLogger;
-import frc.lib.subsystem.SwerveDrive;
-
+import frc.lib.core.BaseLogger;
+import frc.lib.subsystem.swerve.SwerveDrive;
 import frc.robot.commands.NatesNinetyCommand;
 import frc.robot.commands.ShootCommand;
 import frc.robot.commands.WiggleIntakeCommand;
@@ -114,7 +113,7 @@ public class Robot2026 extends Robot {
 
     @Override
     protected void setTestBindings() {
-        
+
     }
 
     @Override

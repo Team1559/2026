@@ -28,6 +28,7 @@ import org.wpilib.math.geometry.Translation3d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.util.Units;
 import org.wpilib.system.Timer;
+import org.wpilib.units.AngleUnit;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.Distance;
@@ -47,15 +48,18 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkFlexConfig;
 
-import frc.lib.component.AngleComponent;
-import frc.lib.component.AngleSensor;
-import frc.lib.component.AngularVelocityComponent;
-import frc.lib.intermediate.ChineseRemainderAngle;
+import frc.lib.core.LoggableGroup;
+import frc.lib.core.LoggableSubsystem;
 import frc.lib.io.CanCoderIoBase;
 import frc.lib.io.CanCoderIoReal;
 import frc.lib.io.SparkFlexIoBase;
 import frc.lib.io.SparkFlexIoReal;
-import frc.lib.logging.LoggableSubsystem;
+import frc.lib.transformer.Channel;
+import frc.lib.transformer.Input;
+import frc.lib.transformer.Output;
+import frc.lib.transformer.util.Rotation2dOffsetter;
+import frc.lib.transformer.util.UnitRatio;
+import frc.lib.util.ChineseRemainderAngle;
 import frc.lib.util.ForwardReverseNeutral;
 
 public class Shooter2026 extends LoggableSubsystem {
@@ -73,12 +77,15 @@ public class Shooter2026 extends LoggableSubsystem {
 
     private static final Rotation2d flapperAngle = Rotation2d.fromDegrees(52);
 
-    private final AngleComponent turret;
-    private final AngleSensor turretAngleSensor;
-    private final SparkFlexIoBase flywheel;
-    private final AngularVelocityComponent feedWheel;
+    private final Channel<Angle> turretMotorAngle;
+    private final Output<Angle> turretMotorSetpoint;
+    private final Input<Angle> turretSensorAngle;
+    private final Channel<AngularVelocity> flywheelVelocity;
+    private final Runnable flywheelNeutralOutput;
+    private final Channel<AngularVelocity> feedwheelVelocity;
+    private final Runnable feedwheelNeutralOutput;
 
-    private final Pose3d turretOffset;
+    private static final Pose3d TURRET_OFFSET = new Pose3d(Inches.of(5.5), Inches.of(5.5), Inches.of(28), Rotation3d.ZERO);
 
     public static final Translation3d BLUE_HUB_LOCATION = new Translation3d(4.620, 4.030, Units.feetToMeters(6));
     public static final Translation3d RED_HUB_LOCATION = new Translation3d(
@@ -92,7 +99,7 @@ public class Shooter2026 extends LoggableSubsystem {
     public static final LinearAcceleration GRAVITATIONAL_ACCEL = MetersPerSecondPerSecond.of(9.80665);
     private static final Time FLYWHEEL_DEBOUNCE = Seconds.of(0.15);
     private static final AngularVelocity TOLERANCE = RPM.of(100);
-    private static final Time LOOKAHEAD = Seconds.of(1 / 20d);
+    // private static final Time LOOKAHEAD = Seconds.of(1 / 20d);
 
     private static final Angle TURRET_MAX = Degrees.of(200);
     private static final Angle TURRET_MIN = Degrees.of(-60);
@@ -106,31 +113,40 @@ public class Shooter2026 extends LoggableSubsystem {
     private record PastAngle(Double timestamp, Rotation2d angle) {
     }
 
-    public Shooter2026(Supplier<Pose2d> robotPositionSupplier, Supplier<ChassisVelocities> robotSpeedSupplier,
-            Pose3d turretOffset, AngleComponent turret,
-            SparkFlexIoBase flywheel, AngularVelocityComponent feedWheel,
-            AngleSensor turretAngleSensor) {
+    public Shooter2026(Supplier<Pose2d> robotPositionSupplier,
+            Supplier<ChassisVelocities> robotSpeedSupplier) {
+        SparkFlexIoBase turretMotor = makeTurret();
+        SparkFlexIoBase flywheelMotor = makeFlywheel();
+        SparkFlexIoBase feedwheelMotor = makeFeedwheel();
+        CanCoderIoBase turretEncoderOne = makeCanCoder(14, SensorDirectionValue.CounterClockwise_Positive);
+        CanCoderIoBase turretEncoderTwo = makeCanCoder(15, SensorDirectionValue.Clockwise_Positive);
+        ChineseRemainderAngle crtSensor = new ChineseRemainderAngle(21,
+            20,
+            200,
+            Input.from(turretEncoderOne::getAngle).transform(new Rotation2dOffsetter(Degrees.of(108.544922))),
+            Input.from(turretEncoderTwo::getAngle).transform(new Rotation2dOffsetter(Degrees.of(6.943359))),
+            Degrees.of(-240),
+            Degrees.of(240));
+
+        UnitRatio<AngleUnit, Angle> turretGearRatio = new UnitRatio<>(10d);
+        turretMotorAngle = Channel.from(turretMotor::getAngle, turretMotor::setPercievedAngle).transform(turretGearRatio);
+        turretMotorSetpoint = Output.from(turretMotor::setAngle).transform(turretGearRatio);
+        turretSensorAngle = crtSensor::getAngle;
+        flywheelVelocity = Channel.from(flywheelMotor::getCurrentVelocity, flywheelMotor::setVelocity);
+        flywheelNeutralOutput = flywheelMotor::neutralOutput;
+        feedwheelVelocity = Channel.from(feedwheelMotor::getCurrentVelocity, feedwheelMotor::setVelocity);
+        feedwheelNeutralOutput = feedwheelMotor::neutralOutput;
+
         super("Shooter");
         this.robotPositionSupplier = robotPositionSupplier;
         this.robotSpeedSupplier = robotSpeedSupplier;
-        this.turretOffset = turretOffset;
-        this.turret = turret;
-        this.flywheel = flywheel;
-        this.feedWheel = feedWheel;
-        this.turretAngleSensor = turretAngleSensor;
-        this.addChild("Turret", turret);
-        this.addChild("Flywheel", flywheel);
-        this.addChild("FeedWheel", feedWheel);
-        this.addChild("TurretAngleSensor", turretAngleSensor);
-        //useAbsoluteAngle();
+        this.addChild("Turret", turretMotor);
+        this.addChild("Flywheel", flywheelMotor);
+        this.addChild("FeedWheel", feedwheelMotor);
+        this.addChild("TurretAngleSensor", new LoggableGroup()
+                .addChild("CanCoderOne", turretEncoderOne)
+                .addChild("CanCoderTwo", turretEncoderTwo));
         zeroTurret();
-    }
-
-    public Shooter2026(Supplier<Pose2d> robotPositionSupplier, Supplier<ChassisVelocities> robotSpeedSupplier) {
-        this(robotPositionSupplier, robotSpeedSupplier,
-                new Pose3d(Inches.of(5.5), Inches.of(5.5), Inches.of(28), Rotation3d.ZERO),
-                makeTurret(), makeFlywheel(), makeFeedwheel(),
-                makeCrtAngleSensor());
     }
 
     private static SparkFlexIoBase makeFlywheel() {
@@ -147,64 +163,45 @@ public class Shooter2026 extends LoggableSubsystem {
         }
     }
 
-    private static AngularVelocityComponent makeFeedwheel() {
-        AngularVelocityComponent sparkFlex;
+    private static SparkFlexIoBase makeFeedwheel() {
         if (Logger.hasReplaySource()) {
-            sparkFlex = new SparkFlexIoBase();
-        } else {
-            SparkFlexConfig config = new SparkFlexConfig();
-            config.closedLoop.pid(0, 0, 0);
-            config.closedLoop.feedForward.kV(0.00016 * 12);
-            config.idleMode(IdleMode.kBrake);
-            config.voltageCompensation(12.0);
-            sparkFlex = new SparkFlexIoReal(new SparkFlex(CANPort.CAN_S0, 16, MotorType.kBrushless), config);
+            return new SparkFlexIoBase();
         }
-        return sparkFlex;
+        SparkFlexConfig config = new SparkFlexConfig();
+        config.closedLoop.pid(0, 0, 0);
+        config.closedLoop.feedForward.kV(0.00016 * 12);
+        config.idleMode(IdleMode.kBrake);
+        config.voltageCompensation(12.0);
+        return new SparkFlexIoReal(new SparkFlex(CANPort.CAN_S0, 16, MotorType.kBrushless), config);
     }
 
-    private static AngleComponent makeTurret() {
-        SparkFlexIoBase sparkFlex;
+    private static SparkFlexIoBase makeTurret() {
         if (Logger.hasReplaySource()) {
-            sparkFlex = new SparkFlexIoBase();
-        } else {
-            SparkFlexConfig config = new SparkFlexConfig();
-            config.closedLoop.maxOutput(.15);
-            config.closedLoop.minOutput(-.15);
-            config.closedLoop.pid(0.8, 0.0005, 0);
-            config.closedLoop.iZone(0.2);
-            config.closedLoop.allowedClosedLoopError(Degrees.of(0.1 * 10).in(Rotations), ClosedLoopSlot.kSlot0); // 0.24
-            config.voltageCompensation(12.0);
-            config.inverted(true);
-            config.idleMode(IdleMode.kBrake);
-            sparkFlex = new SparkFlexIoReal(new SparkFlex(CANPort.CAN_S0, 19, MotorType.kBrushless), config);
+            return new SparkFlexIoBase();
         }
-        return sparkFlex.withAngleRatio(10d).withLimits(TURRET_MIN, TURRET_MAX);
+        SparkFlexConfig config = new SparkFlexConfig();
+        config.closedLoop.maxOutput(.15);
+        config.closedLoop.minOutput(-.15);
+        config.closedLoop.pid(0.8, 0.0005, 0);
+        config.closedLoop.iZone(0.2);
+        config.closedLoop.allowedClosedLoopError(Degrees.of(0.1 * 10).in(Rotations), ClosedLoopSlot.kSlot0); // 0.24
+        config.voltageCompensation(12.0);
+        config.inverted(true);
+        config.idleMode(IdleMode.kBrake);
+        return new SparkFlexIoReal(new SparkFlex(CANPort.CAN_S0, 19, MotorType.kBrushless), config);
     }
 
     public Angle getAngle() {
-        return turret.getAngle();
+        return turretMotorAngle.get();
     }
 
-    private static AngleSensor makeCrtAngleSensor() {
-
-        CanCoderIoBase canCoderOne;
-        CanCoderIoBase canCoderTwo;
+    private static CanCoderIoBase makeCanCoder(int id, SensorDirectionValue directionValue) {
         if (Logger.hasReplaySource()) {
-            canCoderOne = new CanCoderIoBase();
-            canCoderTwo = new CanCoderIoBase();
-        } else {
-            CANcoderConfiguration configOne = new CANcoderConfiguration();
-            configOne.MagnetSensor.SensorDirection = SensorDirectionValue.CounterClockwise_Positive;
-            canCoderOne = new CanCoderIoReal(new CANcoder(14, new CANBus(CANPort.CAN_S0)), configOne);
-            CANcoderConfiguration configTwo = new CANcoderConfiguration();
-            configTwo.MagnetSensor.SensorDirection = SensorDirectionValue.Clockwise_Positive;
-            canCoderTwo = new CanCoderIoReal(new CANcoder(15, new CANBus(CANPort.CAN_S0)), configTwo);
+            return new CanCoderIoBase();
         }
-
-        return new ChineseRemainderAngle(21, 20, 200,
-                canCoderOne.withOffset(Degrees.of(108.544922)),
-                canCoderTwo.withOffset(Degrees.of(6.943359)),
-                Degrees.of(-240), Degrees.of(240));
+        CANcoderConfiguration config = new CANcoderConfiguration();
+        config.MagnetSensor.SensorDirection = directionValue;
+        return new CanCoderIoReal(new CANcoder(id, new CANBus(CANPort.CAN_S0)), config);
     }
 
     public void setTargetFieldSpace(Translation3d target) {
@@ -230,17 +227,17 @@ public class Shooter2026 extends LoggableSubsystem {
     }
 
     public final void useAbsoluteAngle() {
-        Angle crtAngle = turretAngleSensor.getAngle();
-        turret.setPercievedAngle(crtAngle);
+        Angle crtAngle = turretSensorAngle.get();
+        turretMotorAngle.set(crtAngle);
         logger().dashboard("CrtAngle", crtAngle);
     }
 
     public final void zeroTurret() {
-        turret.setPercievedAngle(Degrees.of(0));
+        turretMotorAngle.set(Degrees.of(0));
     }
 
     public final void ninetyTurret() {
-        turret.setPercievedAngle(Degrees.of(90));
+        turretMotorAngle.set(Degrees.of(90));
     }
 
     public AngularVelocity getTargetFlywheelVelocity() {
@@ -249,10 +246,10 @@ public class Shooter2026 extends LoggableSubsystem {
 
     public boolean isFlywheelReady() {
 
-        if (Math.abs(flywheel.getCurrentVelocity().minus(targetFlywheelVelocity).in(RPM)) < TOLERANCE.in(RPM)
+        if (Math.abs(flywheelVelocity.get().minus(targetFlywheelVelocity).in(RPM)) < TOLERANCE.in(RPM)
                 && targetFlywheelVelocity.gt(RPM.zero())) {
             return Timer.getTimestamp() - timestampFlywheelNotReady > FLYWHEEL_DEBOUNCE.in(Seconds);
-        } else if (flywheel.getCurrentVelocity().gt(RPM.of(4500)) && targetFlywheelVelocity.gt(RPM.of(5000))) {
+        } else if (flywheelVelocity.get().gt(RPM.of(4500)) && targetFlywheelVelocity.gt(RPM.of(5000))) {
             return true;
         } else {
             timestampFlywheelNotReady = Timer.getTimestamp();
@@ -347,25 +344,25 @@ public class Shooter2026 extends LoggableSubsystem {
         super.periodic();
 
         Pose2d robotPosition = robotPositionSupplier.get();
-        Translation3d target = calculateTargetShooterSpace(targetFieldSpace, robotPosition, turretOffset);
+        Translation3d target = calculateTargetShooterSpace(targetFieldSpace, robotPosition, TURRET_OFFSET);
 
-        Angle chineseAngle = turretAngleSensor.getAngle();
+        Angle chineseAngle = turretSensorAngle.get();
         logger().debug("TargetFieldSpace", targetFieldSpace)
                 .debug("TargetShooterSpace", target)
                 .debug("FlywheelState", flywheelState)
                 .debug("FeedwheelState", feedwheelState)
-                .debug("OutputVelocity", flywheel.getCurrentVelocity())
-                .debug("TurretAngle", turret.getAngle())
+                .debug("OutputVelocity", flywheelVelocity.get())
+                .debug("TurretAngle", turretMotorAngle.get())
                 .debug("IsFlywheelReady?", isFlywheelReady())
                 .debug("CrtAngle", chineseAngle)
-                .debug("ChineseDifference", chineseAngle.minus(turret.getAngle()));
+                .debug("ChineseDifference", chineseAngle.minus(turretMotorAngle.get()));
 
         if (feedwheelState == ForwardReverseNeutral.FORWARD) {
-            feedWheel.setVelocity(RPM.of(1500));
+            feedwheelVelocity.set(RPM.of(1500));
         } else if (feedwheelState == ForwardReverseNeutral.REVERSE) {
-            feedWheel.setVelocity(RPM.of(-1000));
+            feedwheelVelocity.set(RPM.of(-1000));
         } else {
-            feedWheel.neutralOutput();
+            feedwheelNeutralOutput.run();
         }
 
         logger().dashboard("IsShooting", feedwheelState == ForwardReverseNeutral.FORWARD);
@@ -384,13 +381,13 @@ public class Shooter2026 extends LoggableSubsystem {
 
         ChassisVelocities robotSpeed = robotSpeedSupplier.get();
         Translation3d targetSpeed = new Translation3d(robotSpeed.vx, robotSpeed.vy, 0)
-                .unaryMinus().rotateBy(turretOffset.getRotation().inverse());
+                .unaryMinus().rotateBy(TURRET_OFFSET.getRotation().inverse());
         logger().debug("TargetSpeed", targetSpeed);
 
         Translation3d virtualTarget = calculateVirtualTarget(initialGuess, target, targetSpeed, flapperAngle);
         logger().debug("VirtualTarget", virtualTarget)
                 .debug("VirtualTargetFieldSpace",
-                        shooterSpaceToFieldSpace(virtualTarget, robotPosition, turretOffset));
+                        shooterSpaceToFieldSpace(virtualTarget, robotPosition, TURRET_OFFSET));
 
         angleToTarget = calculateAngleToTarget(virtualTarget);
         Angle turretSetpoint = angleToTarget.getMeasure();
@@ -412,11 +409,11 @@ public class Shooter2026 extends LoggableSubsystem {
 
         logger().debug("AngleToTarget", angleToTarget)
                 .debug("TurretSetpoint", turretSetpoint);
-                
-        if(lockToZero) {
-                turret.setAngle(Degrees.of(0));
+
+        if (lockToZero) {
+            turretMotorSetpoint.set(Degrees.of(0));
         } else {
-            turret.setAngle(turretSetpoint);
+            turretMotorSetpoint.set(turretSetpoint);
         }
 
         targetTurretSpace = calculateTargetLocationTurretSpace(virtualTarget, angleToTarget);
@@ -432,15 +429,15 @@ public class Shooter2026 extends LoggableSubsystem {
                 && Double.isFinite(projectileVelocity.in(MetersPerSecond))) {
             targetFlywheelVelocity = calculateFlywheelVelocity(projectileVelocity);
             logger().debug("TargetFlywheelVelocity", targetFlywheelVelocity);
-            flywheel.setVelocity(targetFlywheelVelocity);
+            flywheelVelocity.set(targetFlywheelVelocity);
         } else if (flywheelState == ForwardReverseNeutral.REVERSE) {
-            flywheel.setVelocity(RPM.of(-1000));
+            flywheelVelocity.set(RPM.of(-1000));
         } else {
             logger().debug("TargetFlywheelVelocity", RPM.zero());
-            flywheel.neutralOutput();
+            flywheelNeutralOutput.run();
         }
 
-        Angle turretError = turret.getAngle().minus(angleToTargetInRange);
+        Angle turretError = turretMotorAngle.get().minus(angleToTargetInRange);
         logger().dashboard("TurretOK", angleToTargetInRange.gt(TURRET_MIN) && angleToTargetInRange.lt(TURRET_MAX)
                 && turretError.abs(Degrees) < 5).debug("TurretError", turretError);
 
@@ -448,7 +445,7 @@ public class Shooter2026 extends LoggableSubsystem {
     }
 
     public void setTurretAngle(Angle setAngle) {
-        turret.setAngle(setAngle);
+        turretMotorSetpoint.set(setAngle);
         logger().debug("TargetTurretAngle", setAngle);
     }
 

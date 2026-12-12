@@ -10,16 +10,12 @@ import org.wpilib.units.measure.Current;
 import org.wpilib.units.measure.Temperature;
 import org.wpilib.units.measure.Voltage;
 
+import frc.lib.core.LoggableIo;
+
 import org.littletonrobotics.junction.AutoLog;
 import org.littletonrobotics.junction.inputs.LoggableInputs;
 
-import frc.lib.component.AngleComponent;
-import frc.lib.component.AngularVelocityComponent;
-import frc.lib.component.VoltageComponent;
-import frc.lib.logging.LoggableIo;
-
-public class TalonFXIoBase extends LoggableIo<TalonFXIoBase.TalonFXIoInputs>
-        implements AngularVelocityComponent, AngleComponent, VoltageComponent {
+public class TalonFXIoBase extends LoggableIo<TalonFXIoBase.TalonFXIoInputs> {
     private static final String ACTIVE = "Active";
 
     @AutoLog
@@ -35,40 +31,33 @@ public class TalonFXIoBase extends LoggableIo<TalonFXIoBase.TalonFXIoInputs>
         super(new TalonFXIoInputsAutoLogged());
     }
 
-    @Override
     public void neutralOutput() {
         logger().debug(ACTIVE, false);
     }
 
-    @Override
     public Angle getAngle() {
         return getInputs().position;
     }
 
-    @Override
     public void setVoltage(Voltage voltage) {
         logger().debug("Voltage", voltage.in(Volts))
                 .debug(ACTIVE, true);
     }
 
-    @Override
     public void setAngle(Angle angle) {
         logger().debug("AngleSetpoint", angle)
                 .debug(ACTIVE, true);
     }
 
-    @Override
     public void setPercievedAngle(Angle angle) {
         // Doesn't do anything in Replay Mode
     }
 
-    @Override
     public void setVelocity(AngularVelocity setpoint) {
         logger().debug("VelocitySetpoint", setpoint)
                 .debug(ACTIVE, true);
     }
 
-    @Override
     public AngularVelocity getCurrentVelocity() {
         return getInputs().currentVelocity;
     }

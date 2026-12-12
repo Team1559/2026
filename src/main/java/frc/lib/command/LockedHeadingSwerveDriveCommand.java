@@ -12,8 +12,8 @@ import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 
-import frc.lib.subsystem.SwerveDrive;
-import frc.lib.subsystem.SwerveDrive.SwerveConstraints;
+import frc.lib.subsystem.swerve.SwerveDrive;
+import frc.lib.subsystem.swerve.SwerveDrive.SwerveConstraints;
 
 public class LockedHeadingSwerveDriveCommand extends SwerveDriveCommand {
     private final DoubleSupplier leftStickX;

@@ -3,10 +3,11 @@ package frc.lib.command;
 import java.util.function.DoubleSupplier;
 
 import org.wpilib.math.util.MathUtil;
-import org.wpilib.math.kinematics.ChassisVelocities;
 
-import frc.lib.subsystem.SwerveDrive;
-import frc.lib.subsystem.SwerveDrive.SwerveConstraints;
+import frc.lib.subsystem.swerve.SwerveDrive;
+import frc.lib.subsystem.swerve.SwerveDrive.SwerveConstraints;
+
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 public class JoystickSwerveDriveCommand extends SwerveDriveCommand {
     private final DoubleSupplier leftStickX;

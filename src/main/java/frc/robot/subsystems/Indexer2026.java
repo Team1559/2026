@@ -14,10 +14,10 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkFlexConfig;
 
-import frc.lib.component.VoltageComponent;
+import frc.lib.core.LoggableSubsystem;
 import frc.lib.io.SparkFlexIoBase;
 import frc.lib.io.SparkFlexIoReal;
-import frc.lib.logging.LoggableSubsystem;
+import frc.lib.transformer.Output;
 import frc.lib.util.ForwardReverseNeutral;
 
 public class Indexer2026 extends LoggableSubsystem {
@@ -25,31 +25,32 @@ public class Indexer2026 extends LoggableSubsystem {
     private static final Voltage FORWARDS_VOLTAGE = Volts.of(9);
     private static final Voltage REVERSE_VOLTAGE = Volts.of(-6);
 
-    private final VoltageComponent motor;
-
     private ForwardReverseNeutral commandedState = ForwardReverseNeutral.FORWARD;
 
     private final BooleanSupplier[] runConditions;
 
+    private final Output<Voltage> motorVoltage;
+    private final Runnable motorNeutralOutput;
+
     public Indexer2026(BooleanSupplier... runConditions) {
         super("Indexer");
-        motor = makeIndexerMotor();
+        SparkFlexIoBase motor = makeIndexerMotor();
         addChild("IndexerMotor", motor);
         this.runConditions = runConditions;
+
+        motorVoltage = motor::setVoltage;
+        motorNeutralOutput = motor::neutralOutput;
     }
 
-    private static VoltageComponent makeIndexerMotor() {
-        VoltageComponent sparkFlex;
+    private static SparkFlexIoBase makeIndexerMotor() {
         if (Logger.hasReplaySource()) {
-            sparkFlex = new SparkFlexIoBase();
-        } else {
-            SparkFlexConfig config = new SparkFlexConfig();
-            config.idleMode(IdleMode.kBrake);
-            config.inverted(false);
-            config.smartCurrentLimit(80);
-            sparkFlex = new SparkFlexIoReal(new SparkFlex(CANPort.CAN_S0, MOTOR_ID, MotorType.kBrushless), config);
+            return new SparkFlexIoBase();
         }
-        return sparkFlex;
+        SparkFlexConfig config = new SparkFlexConfig();
+        config.idleMode(IdleMode.kBrake);
+        config.inverted(false);
+        config.smartCurrentLimit(80);
+        return new SparkFlexIoReal(new SparkFlex(CANPort.CAN_S0, MOTOR_ID, MotorType.kBrushless), config);
     }
 
     public void runForwards() {
@@ -68,9 +69,9 @@ public class Indexer2026 extends LoggableSubsystem {
     public void periodic() {
         super.periodic();
         if (commandedState == ForwardReverseNeutral.FORWARD) {
-            motor.setVoltage(FORWARDS_VOLTAGE);
+            motorVoltage.set(FORWARDS_VOLTAGE);
         } else if (commandedState == ForwardReverseNeutral.REVERSE) {
-            motor.setVoltage(REVERSE_VOLTAGE);
+            motorVoltage.set(REVERSE_VOLTAGE);
         } else {
             boolean run = false;
             for (BooleanSupplier shouldRun : runConditions) {
@@ -80,9 +81,9 @@ public class Indexer2026 extends LoggableSubsystem {
                 }
             }
             if (run) {
-                motor.setVoltage(FORWARDS_VOLTAGE);
+                motorVoltage.set(FORWARDS_VOLTAGE);
             } else {
-                motor.neutralOutput();
+                motorNeutralOutput.run();
             }
         }
     }
