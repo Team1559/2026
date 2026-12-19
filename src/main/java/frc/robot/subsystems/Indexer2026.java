@@ -4,15 +4,13 @@ import static org.wpilib.units.Units.Volts;
 
 import java.util.function.BooleanSupplier;
 
-import org.wpilib.hardware.bus.CANPort;
-import org.wpilib.units.measure.Voltage;
-
-import org.littletonrobotics.junction.Logger;
-
 import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkFlexConfig;
+import org.littletonrobotics.junction.Logger;
+import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.units.measure.Voltage;
 
 import frc.lib.core.LoggableSubsystem;
 import frc.lib.io.SparkFlexIoBase;
@@ -50,7 +48,8 @@ public class Indexer2026 extends LoggableSubsystem {
         config.idleMode(IdleMode.kBrake);
         config.inverted(false);
         config.smartCurrentLimit(80);
-        return new SparkFlexIoReal(new SparkFlex(CANPort.CAN_S0, MOTOR_ID, MotorType.kBrushless), config);
+        return new SparkFlexIoReal(
+                new SparkFlex(CANPort.CAN_S0, MOTOR_ID, MotorType.kBrushless), config);
     }
 
     public void runForwards() {

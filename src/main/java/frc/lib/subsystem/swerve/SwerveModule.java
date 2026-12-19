@@ -26,8 +26,7 @@ public interface SwerveModule {
     void setAngle(Rotation2d angle);
 
     /**
-     * @return The location of the wheel relative to the origin of the robot in
-     *         meters
+     * @return The location of the wheel relative to the origin of the robot in meters
      */
     Translation2d getLocation();
 

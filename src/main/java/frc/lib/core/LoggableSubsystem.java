@@ -31,7 +31,6 @@ public abstract class LoggableSubsystem extends SubsystemBase {
         return logger;
     }
 
-
     @Override
     public String getName() {
         return name;

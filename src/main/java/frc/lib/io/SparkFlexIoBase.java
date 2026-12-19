@@ -16,7 +16,7 @@ public class SparkFlexIoBase extends LoggableIo<SparkFlexIoBase.SparkFlexIoInput
     private static final String ACTIVE = "Active";
 
     @AutoLog
-    public static abstract class SparkFlexIoInputs implements LoggableInputs {
+    public abstract static class SparkFlexIoInputs implements LoggableInputs {
         public double motorCurrent;
         public double motorTemp;
         public AngularVelocity currentVelocity = RPM.zero();
@@ -34,8 +34,7 @@ public class SparkFlexIoBase extends LoggableIo<SparkFlexIoBase.SparkFlexIoInput
     }
 
     public void setVelocity(AngularVelocity setpoint) {
-        logger().debug("VelocitySetpoint", setpoint)
-                .debug(ACTIVE, true);
+        logger().debug("VelocitySetpoint", setpoint).debug(ACTIVE, true);
     }
 
     public AngularVelocity getCurrentVelocity() {
@@ -47,13 +46,11 @@ public class SparkFlexIoBase extends LoggableIo<SparkFlexIoBase.SparkFlexIoInput
     }
 
     public void setVoltage(Voltage voltage) {
-        logger().debug("Voltage", voltage.in(Volts))
-                .debug(ACTIVE, true);
+        logger().debug("Voltage", voltage.in(Volts)).debug(ACTIVE, true);
     }
 
     public void setAngle(Angle setpoint) {
-        logger().debug("AngleSetpoint", setpoint)
-                .debug(ACTIVE, true);
+        logger().debug("AngleSetpoint", setpoint).debug(ACTIVE, true);
     }
 
     public void setPercievedAngle(Angle angle) {

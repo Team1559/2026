@@ -9,9 +9,8 @@ import java.util.List;
 import java.util.Map;
 
 import org.wpilib.driverstation.RobotState;
-import org.wpilib.fields.FieldTag;
 import org.wpilib.fields.Field;
-
+import org.wpilib.fields.FieldTag;
 import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.math.linalg.VecBuilder;
 import org.wpilib.units.measure.Distance;
@@ -32,13 +31,13 @@ public class Vision extends LoggableSubsystem {
     private final Map<Integer, Pose3d> tagPoses = new LinkedHashMap<>();
     private final Field field;
 
-    public Vision(String name, VisionConsumer visionConsumer,
-            Field field, AprilTagSensor... cameras) {
+    public Vision(
+            String name, VisionConsumer visionConsumer, Field field, AprilTagSensor... cameras) {
         super(name);
         this.visionConsumer = visionConsumer;
         this.field = field;
         List<FieldTag> aprilTagList = field.getTags();
-        for(FieldTag i : aprilTagList) {
+        for (FieldTag i : aprilTagList) {
             this.tagPoses.put(i.getID(), i.getPose());
         }
         this.cameras = cameras;
@@ -65,23 +64,28 @@ public class Vision extends LoggableSubsystem {
             for (PoseObservation observation : cam.getPoseObservations()) {
 
                 if (observation.tagCount() == 0) {
-                    rejectedObservations.add(new RejectedObservation(observation, RejectionReason.NO_TAGS));
+                    rejectedObservations.add(
+                            new RejectedObservation(observation, RejectionReason.NO_TAGS));
                     continue;
                 }
 
                 if (observation.tagCount() == 1 && observation.ambiguity() > MAX_AMBIGUITY) {
-                    rejectedObservations
-                            .add(new RejectedObservation(observation, RejectionReason.ONE_TAG_HIGH_AMBIGUITY));
+                    rejectedObservations.add(
+                            new RejectedObservation(
+                                    observation, RejectionReason.ONE_TAG_HIGH_AMBIGUITY));
                     continue;
                 }
 
                 if (observation.pose().getZ() > MAX_Z_ERROR.in(Meters)) {
-                    rejectedObservations.add(new RejectedObservation(observation, RejectionReason.HIGH_Z_ERROR));
+                    rejectedObservations.add(
+                            new RejectedObservation(observation, RejectionReason.HIGH_Z_ERROR));
                     continue;
                 }
 
-                if (observation.type() == PoseObservationType.MEGATAG_2 && RobotState.isDisabled()) {
-                    rejectedObservations.add(new RejectedObservation(observation, RejectionReason.MT2_AND_DISABLED));
+                if (observation.type() == PoseObservationType.MEGATAG_2
+                        && RobotState.isDisabled()) {
+                    rejectedObservations.add(
+                            new RejectedObservation(observation, RejectionReason.MT2_AND_DISABLED));
                     continue;
                 }
 
@@ -89,11 +93,13 @@ public class Vision extends LoggableSubsystem {
                         || observation.pose().getX() > field.getFieldLength()
                         || observation.pose().getY() < 0.0
                         || observation.pose().getY() > field.getFieldWidth()) {
-                    rejectedObservations.add(new RejectedObservation(observation, RejectionReason.OUT_OF_FIELD));
+                    rejectedObservations.add(
+                            new RejectedObservation(observation, RejectionReason.OUT_OF_FIELD));
                     continue;
                 }
 
-                double stdDevFactor = Math.pow(observation.averageTagDistance(), 2.0) / observation.tagCount();
+                double stdDevFactor =
+                        Math.pow(observation.averageTagDistance(), 2.0) / observation.tagCount();
                 double linearStdDev = LINEAR_STD_DEV_BASELINE * stdDevFactor;
                 double angularStdDev = ANGULAR_STD_DEV_BASELINE * stdDevFactor;
 
@@ -102,10 +108,12 @@ public class Vision extends LoggableSubsystem {
                     angularStdDev *= ANGULAR_STD_DEV_MEGATAG_2_FACTOR;
                 }
 
-                acceptedObservations
-                        .add(new AcceptedObservation(observation, linearStdDev, angularStdDev));
+                acceptedObservations.add(
+                        new AcceptedObservation(observation, linearStdDev, angularStdDev));
 
-                visionConsumer.addVisionMeasurement(observation.pose().toPose2d(), observation.timestamp(),
+                visionConsumer.addVisionMeasurement(
+                        observation.pose().toPose2d(),
+                        observation.timestamp(),
                         VecBuilder.fill(linearStdDev, linearStdDev, angularStdDev));
                 robotHasPose = true;
             }
@@ -126,11 +134,12 @@ public class Vision extends LoggableSubsystem {
                 .debug("TagPoses", seenTagPoses.toArray(Pose3d[]::new))
                 .debug("RobotPosesAccepted", robotPosesAccepted.toArray(Pose3d[]::new))
                 .debug("RobotPosesRejected", robotPosesRejected.toArray(Pose3d[]::new))
-                .debug("RejectedObservations",
+                .debug(
+                        "RejectedObservations",
                         rejectedObservations.toArray(RejectedObservation[]::new))
-                .debug("AcceptedObservations",
+                .debug(
+                        "AcceptedObservations",
                         acceptedObservations.toArray(AcceptedObservation[]::new));
-
     }
 
     public enum RejectionReason {
@@ -141,14 +150,8 @@ public class Vision extends LoggableSubsystem {
         OUT_OF_FIELD,
     }
 
-    public record RejectedObservation(
-            PoseObservation observation,
-            RejectionReason reason) {
-    }
+    public record RejectedObservation(PoseObservation observation, RejectionReason reason) {}
 
     public record AcceptedObservation(
-            PoseObservation observation,
-            double linearStdDev,
-            double angularStdDev) {
-    }
+            PoseObservation observation, double linearStdDev, double angularStdDev) {}
 }

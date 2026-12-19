@@ -6,7 +6,7 @@ public class LimitSwitchIoReal extends LimitSwitchIoBase {
 
     private final DigitalInput limitSwitch;
 
-    public LimitSwitchIoReal(DigitalInput limitSwitch){
+    public LimitSwitchIoReal(DigitalInput limitSwitch) {
         this.limitSwitch = limitSwitch;
     }
 

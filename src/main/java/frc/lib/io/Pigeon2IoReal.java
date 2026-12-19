@@ -1,11 +1,10 @@
 package frc.lib.io;
 
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.units.measure.Angle;
-
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.hardware.Pigeon2;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.units.measure.Angle;
 
 import frc.lib.util.CanRefreshRate;
 

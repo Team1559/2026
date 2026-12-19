@@ -51,7 +51,7 @@ public sealed class BaseLogger permits CustomLogger {
         Logger.processInputs(logPath, inputs);
     }
 
-    public void debugPrintln(String message){
+    public void debugPrintln(String message) {
         if (shouldLogDebug()) {
             System.out.println(message);
         }

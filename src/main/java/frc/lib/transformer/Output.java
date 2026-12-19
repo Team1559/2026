@@ -11,7 +11,7 @@ public interface Output<O> extends Consumer<O> {
         set(t);
     }
 
-    default<T> Output<T> transform(OutputTransformer<T, O> transform) {
+    default <T> Output<T> transform(OutputTransformer<T, O> transform) {
         return new Output<T>() {
             @Override
             public void set(T value) {
@@ -20,7 +20,7 @@ public interface Output<O> extends Consumer<O> {
         };
     }
 
-    public static<O> Output<O> from(Consumer<O> consumer) {
+    public static <O> Output<O> from(Consumer<O> consumer) {
         return consumer::accept;
     }
 }

@@ -4,7 +4,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public interface Channel<T> extends Input<T>, Output<T> {
-    default<S> Channel<S> transform(Transformer<T, S> transform) {
+    default <S> Channel<S> transform(Transformer<T, S> transform) {
         return new Channel<S>() {
             @Override
             public void set(S value) {
@@ -18,7 +18,7 @@ public interface Channel<T> extends Input<T>, Output<T> {
         };
     }
 
-    public static<T> Channel<T> from(Supplier<T> input, Consumer<T> output) {
+    public static <T> Channel<T> from(Supplier<T> input, Consumer<T> output) {
         return new Channel<T>() {
             @Override
             public void set(T value) {

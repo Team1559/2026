@@ -2,8 +2,8 @@ package frc.robot.commands;
 
 import java.util.function.Supplier;
 
-import org.wpilib.math.geometry.Translation3d;
 import org.wpilib.command2.Command;
+import org.wpilib.math.geometry.Translation3d;
 
 import frc.robot.subsystems.Shooter2026;
 
@@ -12,6 +12,7 @@ public class ShootCommand extends Command {
     private final Supplier<Translation3d> targetSupplier;
 
     private boolean canShoot = false;
+
     public ShootCommand(Shooter2026 shooter, Supplier<Translation3d> targetSupplier) {
         super();
         this.shooter = shooter;
@@ -29,7 +30,7 @@ public class ShootCommand extends Command {
     @Override
     public void execute() {
         shooter.setTargetFieldSpace(targetSupplier.get());
-        if(canShoot){
+        if (canShoot) {
             shooter.setShooting(true);
         } else {
             canShoot = shooter.isFlywheelReady();
@@ -42,5 +43,4 @@ public class ShootCommand extends Command {
         shooter.setShooting(false);
         shooter.setSpinFlywheel(false);
     }
-
 }

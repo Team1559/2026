@@ -7,6 +7,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Scanner;
 
+import com.ctre.phoenix6.SignalLogger;
+import com.revrobotics.util.StatusLogger;
 import org.littletonrobotics.junction.LogFileUtil;
 import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
@@ -18,9 +20,6 @@ import org.wpilib.command2.CommandScheduler;
 import org.wpilib.driverstation.internal.DriverStationBackend;
 import org.wpilib.units.measure.Time;
 
-import com.ctre.phoenix6.SignalLogger;
-import com.revrobotics.util.StatusLogger;
-
 import frc.GitVersion;
 
 public abstract class Robot extends LoggedRobot {
@@ -28,8 +27,8 @@ public abstract class Robot extends LoggedRobot {
     private static final String ADVANTAGE_SCOPE_FILE_NAME = "akit-log-path.txt";
     public static final Time LOOP_PERIOD = Seconds.of(0.02);
 
-    @SuppressWarnings({ "java:S1699", "unused" }) // setUseTiming is not meant to be overridden,
-                                                  // and auto generated constants causing dead code
+    // setUseTiming is not meant to be overridden, and auto generated constants causing dead code
+    @SuppressWarnings({"java:S1699", "unused"})
     protected Robot() {
         super(LOOP_PERIOD.in(Seconds));
         DriverStationBackend.silenceJoystickConnectionAlert(true);
@@ -48,7 +47,8 @@ public abstract class Robot extends LoggedRobot {
 
         Logger.recordMetadata("Git Branch", GitVersion.GIT_BRANCH);
         Logger.recordMetadata("Git Commit Hash", GitVersion.GIT_SHA);
-        Logger.recordMetadata("Uncommited Changes",
+        Logger.recordMetadata(
+                "Uncommited Changes",
                 GitVersion.DIRTY != 0 ? "Uncommited Changes" : "All Changes Commited");
         Logger.recordMetadata("Project Name", GitVersion.MAVEN_NAME);
         Logger.recordMetadata("Build Date", GitVersion.BUILD_DATE);
@@ -74,7 +74,9 @@ public abstract class Robot extends LoggedRobot {
         String advantageScopeLogPath = findReplayLogAdvantageScope();
         if (advantageScopeLogPath != null) {
             System.out.println(
-                    "[AdvantageKit] Replaying log from AdvantageScope: \"" + advantageScopeLogPath + "\"");
+                    "[AdvantageKit] Replaying log from AdvantageScope: \""
+                            + advantageScopeLogPath
+                            + "\"");
             return advantageScopeLogPath;
         }
 
@@ -90,14 +92,14 @@ public abstract class Robot extends LoggedRobot {
     /** Read the replay log from AdvantageScope. */
     @SuppressWarnings("java:S1166")
     private static String findReplayLogAdvantageScope() {
-        Path advantageScopeTempPath = Paths.get(System.getProperty("java.io.tmpdir"), ADVANTAGE_SCOPE_FILE_NAME);
+        Path advantageScopeTempPath =
+                Paths.get(System.getProperty("java.io.tmpdir"), ADVANTAGE_SCOPE_FILE_NAME);
 
         try (Scanner fileScanner = new Scanner(advantageScopeTempPath)) {
             return fileScanner.nextLine(); // AdvantageScope log path
         } catch (IOException e) {
             return null; // Error anytime there's no log in AdvantageScope
         }
-
     }
 
     protected static void clearCommandBindings() {
@@ -118,7 +120,6 @@ public abstract class Robot extends LoggedRobot {
     @Override
     public void autonomousInit() {
         CommandScheduler.getInstance().schedule(getAutoCommand());
-
     }
 
     @Override
@@ -136,5 +137,4 @@ public abstract class Robot extends LoggedRobot {
     public void utilityInit() {
         setTestBindings();
     }
-
 }

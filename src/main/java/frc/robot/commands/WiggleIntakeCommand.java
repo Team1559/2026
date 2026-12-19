@@ -1,7 +1,7 @@
 package frc.robot.commands;
 
-import org.wpilib.system.Timer;
 import org.wpilib.command2.Command;
+import org.wpilib.system.Timer;
 
 import frc.robot.subsystems.Intake2026;
 
@@ -27,8 +27,9 @@ public class WiggleIntakeCommand extends Command {
         if (intake.isAtLowerLimit()) {
             intake.moveElbowUp();
             lastKnownTime = currentTime;
-        //No longer brings intake all the way up, just makes it not "Down", better for new hopper
-        } else if (!intake.isAtLowerLimit() ||  currentTime > lastKnownTime + 0.5) {
+            // No longer brings intake all the way up, just makes it not "Down", better for new
+            // hopper
+        } else if (!intake.isAtLowerLimit() || currentTime > lastKnownTime + 0.5) {
             intake.moveElbowDown();
             lastKnownTime = currentTime;
         }

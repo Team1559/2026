@@ -4,15 +4,13 @@
 
 package frc.robot;
 
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.auto.NamedCommands;
+import org.littletonrobotics.junction.networktables.LoggedNetworkChooser;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.InstantCommand;
 import org.wpilib.command2.StartEndCommand;
 import org.wpilib.command2.button.CommandXboxController;
-
-import org.littletonrobotics.junction.networktables.LoggedNetworkChooser;
-
-import com.pathplanner.lib.auto.AutoBuilder;
-import com.pathplanner.lib.auto.NamedCommands;
 
 import frc.lib.Robot;
 import frc.lib.command.JoystickSwerveDriveCommand;
@@ -37,6 +35,7 @@ public class Robot2026 extends Robot {
 
     @SuppressWarnings("unused") // To avoid garbage collection of our vision
     private final Vision2026 vision;
+
     private final Shooter2026 shooter;
     private final Intake2026 intake;
     private final Indexer2026 indexer;
@@ -59,51 +58,81 @@ public class Robot2026 extends Robot {
         NamedCommands.registerCommand("Wiggle", new WiggleIntakeCommand(intake));
         NamedCommands.registerCommand("IntakeUp", new InstantCommand(intake::moveElbowUp));
         NamedCommands.registerCommand("IntakeDown", new InstantCommand(intake::moveElbowDown));
-        NamedCommands.registerCommand("Shoot", new ShootCommand(shooter,
-                Shooter2026::ourHubLocation));
+        NamedCommands.registerCommand(
+                "Shoot", new ShootCommand(shooter, Shooter2026::ourHubLocation));
         NamedCommands.registerCommand("RunIntakeForwards", new InstantCommand(intake::runForwards));
         NamedCommands.registerCommand("StopIntake", new InstantCommand(intake::stop));
-        NamedCommands.registerCommand("Intake", new StartEndCommand(intake::runForwards, intake::stop));
-        NamedCommands.registerCommand("SpinFlywheel", new StartEndCommand(() -> shooter.setSpinFlywheel(true),
-                () -> shooter.setSpinFlywheel(false), shooter));
+        NamedCommands.registerCommand(
+                "Intake", new StartEndCommand(intake::runForwards, intake::stop));
+        NamedCommands.registerCommand(
+                "SpinFlywheel",
+                new StartEndCommand(
+                        () -> shooter.setSpinFlywheel(true),
+                        () -> shooter.setSpinFlywheel(false),
+                        shooter));
     }
 
     @Override
     protected void setTeleopBindings() {
-        drivetrain.setDefaultCommand(new JoystickSwerveDriveCommand(drivetrain, pilotController::getLeftX,
-                pilotController::getLeftY, pilotController::getRightX,
-                SwerveDrive2026Competition.SWERVE_CONSTRAINTS, CONTROLLER_DEADBAND, false));
+        drivetrain.setDefaultCommand(
+                new JoystickSwerveDriveCommand(
+                        drivetrain,
+                        pilotController::getLeftX,
+                        pilotController::getLeftY,
+                        pilotController::getRightX,
+                        SwerveDrive2026Competition.SWERVE_CONSTRAINTS,
+                        CONTROLLER_DEADBAND,
+                        false));
 
-        pilotController.leftBumper().whileTrue(
-                new JoystickSwerveDriveCommand(drivetrain, pilotController::getLeftX,
-                        pilotController::getLeftY, pilotController::getRightX,
-                        SwerveDrive2026Competition.SLOW_SWERVE_CONSTRAINTS, CONTROLLER_DEADBAND, false));
+        pilotController
+                .leftBumper()
+                .whileTrue(
+                        new JoystickSwerveDriveCommand(
+                                drivetrain,
+                                pilotController::getLeftX,
+                                pilotController::getLeftY,
+                                pilotController::getRightX,
+                                SwerveDrive2026Competition.SLOW_SWERVE_CONSTRAINTS,
+                                CONTROLLER_DEADBAND,
+                                false));
 
-        pilotController.y().whileTrue(new NatesNinetyCommand(drivetrain, pilotController::getLeftX,
-                pilotController::getLeftY, SwerveDrive2026Competition.SWERVE_CONSTRAINTS, CONTROLLER_DEADBAND));
+        pilotController
+                .y()
+                .whileTrue(
+                        new NatesNinetyCommand(
+                                drivetrain,
+                                pilotController::getLeftX,
+                                pilotController::getLeftY,
+                                SwerveDrive2026Competition.SWERVE_CONSTRAINTS,
+                                CONTROLLER_DEADBAND));
 
-        pilotController.leftTrigger()
+        pilotController
+                .leftTrigger()
                 .whileTrue(new StartEndCommand(intake::runForwards, intake::stop, intake));
 
         pilotController.leftTrigger().onTrue(new InstantCommand(intake::moveElbowDown));
 
-        pilotController.rightStick().onTrue(new InstantCommand(intake::moveElbowUp,
-                intake));
+        pilotController.rightStick().onTrue(new InstantCommand(intake::moveElbowUp, intake));
 
-        pilotController.rightTrigger().whileTrue(new ShootCommand(shooter,
-                shooter::targetLocation));
+        pilotController
+                .rightTrigger()
+                .whileTrue(new ShootCommand(shooter, shooter::targetLocation));
 
         pilotController.rightBumper().whileTrue(new WiggleIntakeCommand(intake));
 
         pilotController.x().onTrue(new InstantCommand(() -> shooter.setSpinFlywheel(true)));
         // Copilot gets uh oh buttons
-        coPilotController.leftTrigger()
+        coPilotController
+                .leftTrigger()
                 .whileTrue(new StartEndCommand(intake::runReverse, intake::stop, intake));
         coPilotController.leftBumper().onTrue(new InstantCommand(intake::elbowNeutral));
 
-        coPilotController.rightTrigger()
+        coPilotController
+                .rightTrigger()
                 .whileTrue(new StartEndCommand(shooter::reverseAll, shooter::neutralAll, shooter));
-        coPilotController.rightTrigger().whileTrue(new StartEndCommand(intake::runReverse, intake::stop, intake));
+        coPilotController
+                .rightTrigger()
+                .whileTrue(new StartEndCommand(intake::runReverse, intake::stop, intake));
         coPilotController.a().onTrue(new InstantCommand(shooter::useAbsoluteAngle));
         coPilotController.b().onTrue(new InstantCommand(shooter::ninetyTurret));
 
@@ -112,9 +141,7 @@ public class Robot2026 extends Robot {
     }
 
     @Override
-    protected void setTestBindings() {
-
-    }
+    protected void setTestBindings() {}
 
     @Override
     public void autonomousInit() {

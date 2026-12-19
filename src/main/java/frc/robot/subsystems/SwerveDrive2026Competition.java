@@ -15,6 +15,16 @@ import static org.wpilib.units.Units.Volts;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.ctre.phoenix6.CANBus;
+import com.ctre.phoenix6.configs.CANcoderConfiguration;
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.hardware.CANcoder;
+import com.ctre.phoenix6.hardware.Pigeon2;
+import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
+import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.pathplanner.lib.config.ModuleConfig;
+import com.pathplanner.lib.config.RobotConfig;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
@@ -29,17 +39,6 @@ import org.wpilib.units.measure.LinearVelocity;
 import org.wpilib.units.measure.Mass;
 import org.wpilib.units.measure.MomentOfInertia;
 import org.wpilib.units.measure.Voltage;
-
-import com.ctre.phoenix6.CANBus;
-import com.ctre.phoenix6.configs.CANcoderConfiguration;
-import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.hardware.CANcoder;
-import com.ctre.phoenix6.hardware.Pigeon2;
-import com.ctre.phoenix6.hardware.TalonFX;
-import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
-import com.ctre.phoenix6.signals.NeutralModeValue;
-import com.pathplanner.lib.config.ModuleConfig;
-import com.pathplanner.lib.config.RobotConfig;
 
 import frc.lib.core.LoggableGroup;
 import frc.lib.io.CanCoderIoBase;
@@ -63,13 +62,15 @@ public class SwerveDrive2026Competition extends SwerveDrive {
     private static final CANBus CANIVORE_BUS = new CANBus("1559_Canivore");
     private static final Mass MASS = Pounds.of(104);
     private static final Distance RADIUS = Inches.of(27 / 2.0);
-    private static final MomentOfInertia MOI = KilogramSquareMeters
-            .of(MASS.in(Kilograms) * RADIUS.in(Meters) * RADIUS.in(Meters));
+    private static final MomentOfInertia MOI =
+            KilogramSquareMeters.of(MASS.in(Kilograms) * RADIUS.in(Meters) * RADIUS.in(Meters));
 
     private static final LinearVelocity SWERVE_MAX_LINEAR_VELOCITY = MetersPerSecond.of(5);
-    private static final LinearAcceleration SWERVE_MAX_LINEAR_ACCEL = SWERVE_MAX_LINEAR_VELOCITY.div(Seconds.of(1));
+    private static final LinearAcceleration SWERVE_MAX_LINEAR_ACCEL =
+            SWERVE_MAX_LINEAR_VELOCITY.div(Seconds.of(1));
     private static final AngularVelocity SWERVE_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(2);
-    private static final AngularAcceleration SWERVE_MAX_ANGULAR_ACCEL = SWERVE_MAX_ANGULAR_VELOCITY.div(Seconds.of(.5));
+    private static final AngularAcceleration SWERVE_MAX_ANGULAR_ACCEL =
+            SWERVE_MAX_ANGULAR_VELOCITY.div(Seconds.of(.5));
 
     private static final AngularVelocity KRAKEN_MAX_FREE_VELOCITY = RPM.of(6000.0);
     private static final Voltage BATTERY_VOLTAGE = Volts.of(12.0);
@@ -79,23 +80,50 @@ public class SwerveDrive2026Competition extends SwerveDrive {
 
     private static final SdsSwerveModuleType MODULE_TYPE = SdsSwerveModuleType.MK5_R2;
 
-    public static final SwerveConstraints SWERVE_CONSTRAINTS = new SwerveConstraints(SWERVE_MAX_ANGULAR_VELOCITY,
-            SWERVE_MAX_ANGULAR_ACCEL, SWERVE_MAX_LINEAR_VELOCITY, SWERVE_MAX_LINEAR_ACCEL);
-    public static final SwerveConstraints SLOW_SWERVE_CONSTRAINTS = new SwerveConstraints(
-            SWERVE_MAX_ANGULAR_VELOCITY.div(6.0), SWERVE_MAX_ANGULAR_ACCEL, SWERVE_MAX_LINEAR_VELOCITY.div(6),
-            SWERVE_MAX_LINEAR_ACCEL);
+    public static final SwerveConstraints SWERVE_CONSTRAINTS =
+            new SwerveConstraints(
+                    SWERVE_MAX_ANGULAR_VELOCITY,
+                    SWERVE_MAX_ANGULAR_ACCEL,
+                    SWERVE_MAX_LINEAR_VELOCITY,
+                    SWERVE_MAX_LINEAR_ACCEL);
+    public static final SwerveConstraints SLOW_SWERVE_CONSTRAINTS =
+            new SwerveConstraints(
+                    SWERVE_MAX_ANGULAR_VELOCITY.div(6.0),
+                    SWERVE_MAX_ANGULAR_ACCEL,
+                    SWERVE_MAX_LINEAR_VELOCITY.div(6),
+                    SWERVE_MAX_LINEAR_ACCEL);
 
     private static final double swerveModuleX = Units.inchesToMeters(10.875);
     private static final double swerveModuleY = Units.inchesToMeters(10.875);
     private static final SwerveModuleConfig[] MODULE_CONFIGS = {
-            new SwerveModuleConfig("FrontLeft", 1, 3, 2, Rotation2d.fromRadians(1.866855),
-                    new Translation2d(swerveModuleX, swerveModuleY)),
-            new SwerveModuleConfig("FrontRight", 4, 6, 5, Rotation2d.fromRadians(1.825437),
-                    new Translation2d(swerveModuleX, -swerveModuleY)),
-            new SwerveModuleConfig("BackLeft", 10, 12, 11, Rotation2d.fromRadians(-0.248505),
-                    new Translation2d(-swerveModuleX, swerveModuleY)),
-            new SwerveModuleConfig("BackRight", 7, 9, 8, Rotation2d.fromRadians(-0.509282),
-                    new Translation2d(-swerveModuleX, -swerveModuleY))
+        new SwerveModuleConfig(
+                "FrontLeft",
+                1,
+                3,
+                2,
+                Rotation2d.fromRadians(1.866855),
+                new Translation2d(swerveModuleX, swerveModuleY)),
+        new SwerveModuleConfig(
+                "FrontRight",
+                4,
+                6,
+                5,
+                Rotation2d.fromRadians(1.825437),
+                new Translation2d(swerveModuleX, -swerveModuleY)),
+        new SwerveModuleConfig(
+                "BackLeft",
+                10,
+                12,
+                11,
+                Rotation2d.fromRadians(-0.248505),
+                new Translation2d(-swerveModuleX, swerveModuleY)),
+        new SwerveModuleConfig(
+                "BackRight",
+                7,
+                9,
+                8,
+                Rotation2d.fromRadians(-0.509282),
+                new Translation2d(-swerveModuleX, -swerveModuleY))
     };
 
     public SwerveDrive2026Competition() {
@@ -109,27 +137,29 @@ public class SwerveDrive2026Competition extends SwerveDrive {
             TalonFXIoBase driveMotor = createDriveMotor(0);
             CanCoderIoBase steerEncoder = createSteerEncoder(0, null);
             modules.add(createSwerveModule(steerMotor, steerEncoder, driveMotor, null, null));
-            moduleGroup.addChild(config.name, new LoggableGroup()
-                    .addChild("SteerMotor", steerMotor)
-                    .addChild("DriveMotor", driveMotor)
-                    .addChild("SteerEncoder", steerEncoder));
+            moduleGroup.addChild(
+                    config.name,
+                    new LoggableGroup()
+                            .addChild("SteerMotor", steerMotor)
+                            .addChild("DriveMotor", driveMotor)
+                            .addChild("SteerEncoder", steerEncoder));
             locations.add(config.locationOffset);
         }
         Input<Rotation2d> gyroYaw = gyro::getYaw;
         super("SwerveDrive", gyroYaw, modules.toArray(SwerveModule[]::new));
         addChild("Modules", moduleGroup);
 
-        ModuleConfig moduleConfig = new ModuleConfig(SdsSwerveModuleType.WHEEL_RADIUS.in(Meters),
-                SWERVE_MAX_LINEAR_VELOCITY.in(MetersPerSecond),
-                COEFFICENT_OF_FRICTION,
-                DCMotor.getKrakenX60(1)
-                        .withReduction(Math.abs(MODULE_TYPE.driveRatio)),
-                DRIVE_MOTOR_STATOR_CURRENT.in(Amps),
-                1);
+        ModuleConfig moduleConfig =
+                new ModuleConfig(
+                        SdsSwerveModuleType.WHEEL_RADIUS.in(Meters),
+                        SWERVE_MAX_LINEAR_VELOCITY.in(MetersPerSecond),
+                        COEFFICENT_OF_FRICTION,
+                        DCMotor.getKrakenX60(1).withReduction(Math.abs(MODULE_TYPE.driveRatio)),
+                        DRIVE_MOTOR_STATOR_CURRENT.in(Amps),
+                        1);
 
-        RobotConfig config = new RobotConfig(MASS, MOI,
-                moduleConfig,
-                locations.toArray(Translation2d[]::new));
+        RobotConfig config =
+                new RobotConfig(MASS, MOI, moduleConfig, locations.toArray(Translation2d[]::new));
         configureAuto(config);
     }
 
@@ -148,7 +178,8 @@ public class SwerveDrive2026Competition extends SwerveDrive {
 
         driveMotorConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
         driveMotorConfig.MotorOutput.Inverted = MODULE_TYPE.driveDirection;
-        driveMotorConfig.Slot0.kV = BATTERY_VOLTAGE.in(Volts) / KRAKEN_MAX_FREE_VELOCITY.in(RotationsPerSecond);
+        driveMotorConfig.Slot0.kV =
+                BATTERY_VOLTAGE.in(Volts) / KRAKEN_MAX_FREE_VELOCITY.in(RotationsPerSecond);
         driveMotorConfig.CurrentLimits.StatorCurrentLimit = DRIVE_MOTOR_STATOR_CURRENT.in(Amps);
         driveMotorConfig.CurrentLimits.SupplyCurrentLimit = DRIVE_MOTOR_SUPPLY_CURRENT.in(Amps);
 
@@ -180,7 +211,6 @@ public class SwerveDrive2026Competition extends SwerveDrive {
         steerMotorTalonFX.getStatorCurrent().setUpdateFrequency(CanRefreshRate.DEFAULT.rateHz);
 
         return new TalonFXIoReal(steerMotorTalonFX, steerMotorConfig);
-
     }
 
     private static CanCoderIoBase createSteerEncoder(int canCoderId, Rotation2d canCoderOffset) {
@@ -191,22 +221,34 @@ public class SwerveDrive2026Competition extends SwerveDrive {
 
         canCoder.getAbsolutePosition().setUpdateFrequency(CanRefreshRate.FAST.rateHz);
         return new CanCoderIoReal(canCoder, new CANcoderConfiguration());
-
     }
 
-    private static DriveSteerSwerveModule createSwerveModule(TalonFXIoBase steerMotor, CanCoderIoBase encoder,
+    private static DriveSteerSwerveModule createSwerveModule(
+            TalonFXIoBase steerMotor,
+            CanCoderIoBase encoder,
             TalonFXIoBase driveMotor,
-            Rotation2d canCoderOffset, Translation2d locationOffset) {
-        Channel<Rotation2d> steerAngle = Channel.from(encoder::getAngle, Output.from(steerMotor::setAngle)
-                .transform(Rotation2d::getMeasure))
-                .transform(new Rotation2dOffsetter(canCoderOffset));
-        WheelAdapter adapter = new WheelAdapter(SdsSwerveModuleType.WHEEL_RADIUS, MODULE_TYPE.driveRatio);
-        Channel<LinearVelocity> driveVelocity = Channel.from(driveMotor::getCurrentVelocity, driveMotor::setVelocity)
-                .transform(adapter.velocityTransformer());
-        Input<Distance> driveDistance = Input.from(driveMotor::getAngle).transform(adapter.positionTransformer());
+            Rotation2d canCoderOffset,
+            Translation2d locationOffset) {
+        Channel<Rotation2d> steerAngle =
+                Channel.from(
+                                encoder::getAngle,
+                                Output.from(steerMotor::setAngle).transform(Rotation2d::getMeasure))
+                        .transform(new Rotation2dOffsetter(canCoderOffset));
+        WheelAdapter adapter =
+                new WheelAdapter(SdsSwerveModuleType.WHEEL_RADIUS, MODULE_TYPE.driveRatio);
+        Channel<LinearVelocity> driveVelocity =
+                Channel.from(driveMotor::getCurrentVelocity, driveMotor::setVelocity)
+                        .transform(adapter.velocityTransformer());
+        Input<Distance> driveDistance =
+                Input.from(driveMotor::getAngle).transform(adapter.positionTransformer());
         Runnable neutralSteering = steerMotor::neutralOutput;
         Runnable neutralDriving = driveMotor::neutralOutput;
-        return new DriveSteerSwerveModule(locationOffset, steerAngle, driveVelocity, driveDistance, neutralSteering,
+        return new DriveSteerSwerveModule(
+                locationOffset,
+                steerAngle,
+                driveVelocity,
+                driveDistance,
+                neutralSteering,
                 neutralDriving);
     }
 
@@ -220,6 +262,5 @@ public class SwerveDrive2026Competition extends SwerveDrive {
             int driveMotorId,
             int encoderId,
             Rotation2d encoderOffset,
-            Translation2d locationOffset) {
-    }
+            Translation2d locationOffset) {}
 }

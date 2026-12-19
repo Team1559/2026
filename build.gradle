@@ -3,6 +3,7 @@ plugins {
     id "application"
     id "com.peterabeles.gversion" version "1.10.3"
     id "org.wpilib.GradleRIO" version "2027.0.0-alpha-8"
+    id 'com.diffplug.spotless' version '8.12.0'
 }
 
 java {
@@ -124,4 +125,19 @@ gversion{
     classPackage = "frc"
     className = "GitVersion"
     timeZone = "America/New_York"
+}
+
+spotless {
+    java {
+        target fileTree('.') {
+            include '**/*.java'
+            exclude '**/build/**', '**/build-*/**', '**/bin/**'
+        }
+        toggleOffOn()
+        googleJavaFormat().aosp()
+        importOrder("#", "java", "", "frc")
+        removeUnusedImports()
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
 }

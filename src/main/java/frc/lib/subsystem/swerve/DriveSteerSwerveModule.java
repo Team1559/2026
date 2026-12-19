@@ -18,9 +18,13 @@ public class DriveSteerSwerveModule implements SwerveModule {
 
     private final Translation2d location;
 
-    public DriveSteerSwerveModule(Translation2d location, Channel<Rotation2d> steerAngle,
-            Channel<LinearVelocity> driveVelocity, Input<Distance> driveDistance,
-            Runnable neutralSteering, Runnable neutralDriving) {
+    public DriveSteerSwerveModule(
+            Translation2d location,
+            Channel<Rotation2d> steerAngle,
+            Channel<LinearVelocity> driveVelocity,
+            Input<Distance> driveDistance,
+            Runnable neutralSteering,
+            Runnable neutralDriving) {
 
         this.location = location;
         this.steerAngle = steerAngle;

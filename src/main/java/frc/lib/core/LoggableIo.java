@@ -42,6 +42,7 @@ public abstract class LoggableIo<T extends LoggableInputs> implements LoggableCo
     }
 
     protected void updateInputs(T inputs) {
-        throw new UnsupportedOperationException("Use an IO implementation when not replaying from log file");
+        throw new UnsupportedOperationException(
+                "Use an IO implementation when not replaying from log file");
     }
 }

@@ -5,10 +5,10 @@ import static org.wpilib.units.Units.Rotations;
 
 import java.util.function.DoubleSupplier;
 
-import org.wpilib.math.util.MathUtil;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.util.MathUtil;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 
@@ -23,8 +23,14 @@ public class LockedHeadingSwerveDriveCommand extends SwerveDriveCommand {
     private final Rotation2d heading;
     private final PIDController pid;
 
-    public LockedHeadingSwerveDriveCommand(SwerveDrive drivetrain, DoubleSupplier leftStickX, DoubleSupplier leftStickY,
-            Rotation2d heading, SwerveConstraints swerveConstraints, PIDController pid, double deadband) {
+    public LockedHeadingSwerveDriveCommand(
+            SwerveDrive drivetrain,
+            DoubleSupplier leftStickX,
+            DoubleSupplier leftStickY,
+            Rotation2d heading,
+            SwerveConstraints swerveConstraints,
+            PIDController pid,
+            double deadband) {
         super(drivetrain, false);
         this.leftStickX = leftStickX;
         this.leftStickY = leftStickY;
@@ -56,14 +62,19 @@ public class LockedHeadingSwerveDriveCommand extends SwerveDriveCommand {
 
         Angle angleToTarget = heading.minus(swerveDrive.getPosition().getRotation()).getMeasure();
 
-        AngularVelocity angularVelocity = RadiansPerSecond.of(pid.calculate(-angleToTarget.in(Rotations)));
+        AngularVelocity angularVelocity =
+                RadiansPerSecond.of(pid.calculate(-angleToTarget.in(Rotations)));
 
-        angularVelocity = RadiansPerSecond.of(Math.clamp(angularVelocity.in(RadiansPerSecond),
-                -1 * swerveConstraints.getMaxAngularVelocity().in(RadiansPerSecond),
-                swerveConstraints.getMaxAngularVelocity().in(RadiansPerSecond)));
+        angularVelocity =
+                RadiansPerSecond.of(
+                        Math.clamp(
+                                angularVelocity.in(RadiansPerSecond),
+                                -1 * swerveConstraints.getMaxAngularVelocity().in(RadiansPerSecond),
+                                swerveConstraints.getMaxAngularVelocity().in(RadiansPerSecond)));
 
-        return new ChassisVelocities(swerveConstraints.getMaxLinearVelocity().times(x),
-                swerveConstraints.getMaxLinearVelocity().times(y), angularVelocity);
+        return new ChassisVelocities(
+                swerveConstraints.getMaxLinearVelocity().times(x),
+                swerveConstraints.getMaxLinearVelocity().times(y),
+                angularVelocity);
     }
-
 }

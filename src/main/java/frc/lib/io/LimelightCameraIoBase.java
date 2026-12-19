@@ -6,9 +6,10 @@ import org.littletonrobotics.junction.inputs.LoggableInputs;
 import frc.lib.core.LoggableIo;
 import frc.lib.subsystem.vision.AprilTagSensor;
 
-public class LimelightCameraIoBase extends LoggableIo<LimelightCameraIoBase.VisionInputs> implements AprilTagSensor {
+public class LimelightCameraIoBase extends LoggableIo<LimelightCameraIoBase.VisionInputs>
+        implements AprilTagSensor {
     @AutoLog
-    public static abstract class VisionInputs implements LoggableInputs {
+    public abstract static class VisionInputs implements LoggableInputs {
         public boolean isConnected = false;
         public int[] tagIds = new int[0];
         public PoseObservation[] poseObservations = new PoseObservation[0];

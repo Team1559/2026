@@ -5,12 +5,6 @@ import static org.wpilib.units.Units.Rotations;
 import static org.wpilib.units.Units.RotationsPerSecond;
 import static org.wpilib.units.Units.Volts;
 
-import org.wpilib.units.measure.Angle;
-import org.wpilib.units.measure.AngularVelocity;
-import org.wpilib.units.measure.Current;
-import org.wpilib.units.measure.Temperature;
-import org.wpilib.units.measure.Voltage;
-
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.NeutralOut;
@@ -18,6 +12,11 @@ import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Temperature;
+import org.wpilib.units.measure.Voltage;
 
 public class TalonFXIoReal extends TalonFXIoBase {
 
@@ -32,7 +31,7 @@ public class TalonFXIoReal extends TalonFXIoBase {
     private final StatusSignal<Temperature> motorTemp;
     private final StatusSignal<Angle> position;
 
-    public TalonFXIoReal(TalonFX motor, TalonFXConfiguration config)  {
+    public TalonFXIoReal(TalonFX motor, TalonFXConfiguration config) {
         this.motor = motor;
         motor.getConfigurator().apply(config);
 

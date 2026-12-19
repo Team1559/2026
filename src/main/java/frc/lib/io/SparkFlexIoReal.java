@@ -3,11 +3,6 @@ package frc.lib.io;
 import static org.wpilib.units.Units.RPM;
 import static org.wpilib.units.Units.Rotations;
 
-import org.wpilib.units.Units;
-import org.wpilib.units.measure.Angle;
-import org.wpilib.units.measure.AngularVelocity;
-import org.wpilib.units.measure.Voltage;
-
 import com.revrobotics.PersistMode;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.ResetMode;
@@ -16,6 +11,10 @@ import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.SparkLowLevel.ControlType;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.util.Signal;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Voltage;
 
 public class SparkFlexIoReal extends SparkFlexIoBase {
 
@@ -31,7 +30,8 @@ public class SparkFlexIoReal extends SparkFlexIoBase {
 
     public SparkFlexIoReal(SparkFlex motor, SparkFlexConfig motorConfig) {
         this.motor = motor;
-        motor.configure(motorConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        motor.configure(
+                motorConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
         motorController = motor.getClosedLoopController();
         encoder = motor.getEncoder();
 
@@ -40,7 +40,6 @@ public class SparkFlexIoReal extends SparkFlexIoBase {
         motorTempSupplier = motor.getMotorTemperature();
         positionSupplier = encoder.getPosition();
         appliedOutputSupplier = motor.getAppliedOutput();
-
     }
 
     @Override

@@ -7,7 +7,4 @@ import java.lang.annotation.Target;
 
 @Retention(RetentionPolicy.CLASS)
 @Target(ElementType.TYPE)
-
-public @interface GenerateLogger {
-
-}
+public @interface GenerateLogger {}

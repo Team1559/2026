@@ -26,5 +26,4 @@ public class DriverAssist extends LoggableSubsystem {
     public Command cancelCommand() {
         return new InstantCommand(this::cancel);
     }
-
 }

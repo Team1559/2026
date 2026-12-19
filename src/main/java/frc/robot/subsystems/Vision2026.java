@@ -20,14 +20,23 @@ public class Vision2026 extends Vision {
         LimelightCameraIoBase frontLeft = makeCamera("limelight-frontl", yaw);
         LimelightCameraIoBase backLeft = makeCamera("limelight-backl", yaw);
 
-        super("Vision", drivetrain, Fields.FRC_2026_REBUILT_ANDY_MARK.loadField(), frontStraight, frontLeft, backLeft);
-        addChild("Cameras", new LoggableGroup()
-            .addChild("FrontStraight", frontStraight)
-            .addChild("FrontLeft", frontLeft)
-            .addChild("BackLeft", backLeft));
+        super(
+                "Vision",
+                drivetrain,
+                Fields.FRC_2026_REBUILT_ANDY_MARK.loadField(),
+                frontStraight,
+                frontLeft,
+                backLeft);
+        addChild(
+                "Cameras",
+                new LoggableGroup()
+                        .addChild("FrontStraight", frontStraight)
+                        .addChild("FrontLeft", frontLeft)
+                        .addChild("BackLeft", backLeft));
     }
 
-    private static LimelightCameraIoBase makeCamera(String hostname, Supplier<Rotation2d> yawSupplier) {
+    private static LimelightCameraIoBase makeCamera(
+            String hostname, Supplier<Rotation2d> yawSupplier) {
         if (Logger.hasReplaySource()) {
             return new LimelightCameraIoBase();
         }

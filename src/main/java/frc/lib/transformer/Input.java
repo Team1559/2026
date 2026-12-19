@@ -6,7 +6,7 @@ import java.util.function.Supplier;
 public interface Input<I> extends Supplier<I> {
     I get();
 
-    default<T> Input<T> transform(InputTransformer<I, T> transform) {
+    default <T> Input<T> transform(InputTransformer<I, T> transform) {
         return new Input<T>() {
             @Override
             public T get() {
@@ -15,7 +15,7 @@ public interface Input<I> extends Supplier<I> {
         };
     }
 
-    public static<I> Input<I> from(Supplier<I> supplier) {
+    public static <I> Input<I> from(Supplier<I> supplier) {
         return supplier::get;
     }
 }

@@ -3,12 +3,6 @@ package frc.robot.subsystems;
 import static org.wpilib.units.Units.Degrees;
 import static org.wpilib.units.Units.Volts;
 
-import org.littletonrobotics.junction.Logger;
-import org.wpilib.hardware.bus.CANPort;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.units.measure.Angle;
-import org.wpilib.units.measure.Voltage;
-
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.hardware.CANcoder;
@@ -17,6 +11,11 @@ import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkFlexConfig;
+import org.littletonrobotics.junction.Logger;
+import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.Voltage;
 
 import frc.lib.core.LoggableSubsystem;
 import frc.lib.io.CanCoderIoBase;
@@ -60,9 +59,10 @@ public class Intake2026 extends LoggableSubsystem {
         intakeMotorNeutralOutput = intakeMotor::neutralOutput;
         elbowMotorVoltage = elbowMotor::setVoltage;
         elbowMotorNeutralOutput = elbowMotor::neutralOutput;
-        elbowEncoderAngle = Input.from(elbowEncoder::getAngle)
-            .transform(new Rotation2dOffsetter(ELBOW_OFFSET))
-            .transform(Rotation2d::getMeasure);
+        elbowEncoderAngle =
+                Input.from(elbowEncoder::getAngle)
+                        .transform(new Rotation2dOffsetter(ELBOW_OFFSET))
+                        .transform(Rotation2d::getMeasure);
 
         super("Intake");
 
@@ -72,14 +72,15 @@ public class Intake2026 extends LoggableSubsystem {
     }
 
     private static SparkFlexIoBase makeIntakeMotor() {
-        if (Logger.hasReplaySource() ) {
+        if (Logger.hasReplaySource()) {
             return new SparkFlexIoBase();
         }
         SparkFlexConfig config = new SparkFlexConfig();
         config.idleMode(IdleMode.kBrake);
         config.inverted(false);
         config.smartCurrentLimit(80);
-        return new SparkFlexIoReal(new SparkFlex(CANPort.CAN_S0, INTAKE_MOTOR_ID, MotorType.kBrushless), config);
+        return new SparkFlexIoReal(
+                new SparkFlex(CANPort.CAN_S0, INTAKE_MOTOR_ID, MotorType.kBrushless), config);
     }
 
     private static SparkFlexIoBase makeElbowMotor() {
@@ -89,7 +90,8 @@ public class Intake2026 extends LoggableSubsystem {
         SparkFlexConfig config = new SparkFlexConfig();
         config.idleMode(IdleMode.kBrake);
         config.smartCurrentLimit(80);
-        return new SparkFlexIoReal(new SparkFlex(CANPort.CAN_S0, ELBOW_MOTOR_ID, MotorType.kBrushless), config);
+        return new SparkFlexIoReal(
+                new SparkFlex(CANPort.CAN_S0, ELBOW_MOTOR_ID, MotorType.kBrushless), config);
     }
 
     private static CanCoderIoBase makeElbowEncoder() {
@@ -99,7 +101,8 @@ public class Intake2026 extends LoggableSubsystem {
         CANcoderConfiguration config = new CANcoderConfiguration();
         config.MagnetSensor.SensorDirection = SensorDirectionValue.CounterClockwise_Positive;
         config.MagnetSensor.AbsoluteSensorDiscontinuityPoint = 0.10;
-        return new CanCoderIoReal(new CANcoder(ELBOW_ENCODER_ID, new CANBus(CANPort.CAN_S0)), config);
+        return new CanCoderIoReal(
+                new CANcoder(ELBOW_ENCODER_ID, new CANBus(CANPort.CAN_S0)), config);
     }
 
     public void moveElbowUp() {

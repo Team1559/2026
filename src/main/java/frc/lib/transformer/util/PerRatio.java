@@ -7,8 +7,8 @@ import org.wpilib.units.measure.Per;
 import frc.lib.transformer.Transformer;
 import frc.lib.util.UnitUtil;
 
-public class PerRatio<U extends Unit, V extends Unit, T extends Measure<U>,
-        S extends Measure<V>> implements Transformer<T, S> {
+public class PerRatio<U extends Unit, V extends Unit, T extends Measure<U>, S extends Measure<V>>
+        implements Transformer<T, S> {
     private final Per<U, V> reductionRatio;
 
     public PerRatio(Per<U, V> reductionRatio) {

@@ -6,9 +6,10 @@ import org.littletonrobotics.junction.inputs.LoggableInputs;
 import frc.lib.core.LoggableIo;
 import frc.lib.transformer.Input;
 
-public class LimitSwitchIoBase extends LoggableIo<LimitSwitchIoBase.LimitSwitchIoInputs> implements Input<Boolean> {
+public class LimitSwitchIoBase extends LoggableIo<LimitSwitchIoBase.LimitSwitchIoInputs>
+        implements Input<Boolean> {
     @AutoLog
-    public static abstract class LimitSwitchIoInputs implements LoggableInputs {
+    public abstract static class LimitSwitchIoInputs implements LoggableInputs {
         public boolean atLimit = false;
     }
 
@@ -20,5 +21,4 @@ public class LimitSwitchIoBase extends LoggableIo<LimitSwitchIoBase.LimitSwitchI
     public Boolean get() {
         return getInputs().atLimit;
     }
-
 }

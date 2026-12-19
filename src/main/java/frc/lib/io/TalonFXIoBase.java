@@ -3,6 +3,8 @@ package frc.lib.io;
 import static org.wpilib.units.Units.RPM;
 import static org.wpilib.units.Units.Volts;
 
+import org.littletonrobotics.junction.AutoLog;
+import org.littletonrobotics.junction.inputs.LoggableInputs;
 import org.wpilib.units.Units;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
@@ -12,14 +14,11 @@ import org.wpilib.units.measure.Voltage;
 
 import frc.lib.core.LoggableIo;
 
-import org.littletonrobotics.junction.AutoLog;
-import org.littletonrobotics.junction.inputs.LoggableInputs;
-
 public class TalonFXIoBase extends LoggableIo<TalonFXIoBase.TalonFXIoInputs> {
     private static final String ACTIVE = "Active";
 
     @AutoLog
-    public static abstract class TalonFXIoInputs implements LoggableInputs {
+    public abstract static class TalonFXIoInputs implements LoggableInputs {
         public Current statorCurrent;
         public Current supplyCurrent;
         public Temperature motorTemp;
@@ -40,13 +39,11 @@ public class TalonFXIoBase extends LoggableIo<TalonFXIoBase.TalonFXIoInputs> {
     }
 
     public void setVoltage(Voltage voltage) {
-        logger().debug("Voltage", voltage.in(Volts))
-                .debug(ACTIVE, true);
+        logger().debug("Voltage", voltage.in(Volts)).debug(ACTIVE, true);
     }
 
     public void setAngle(Angle angle) {
-        logger().debug("AngleSetpoint", angle)
-                .debug(ACTIVE, true);
+        logger().debug("AngleSetpoint", angle).debug(ACTIVE, true);
     }
 
     public void setPercievedAngle(Angle angle) {
@@ -54,8 +51,7 @@ public class TalonFXIoBase extends LoggableIo<TalonFXIoBase.TalonFXIoInputs> {
     }
 
     public void setVelocity(AngularVelocity setpoint) {
-        logger().debug("VelocitySetpoint", setpoint)
-                .debug(ACTIVE, true);
+        logger().debug("VelocitySetpoint", setpoint).debug(ACTIVE, true);
     }
 
     public AngularVelocity getCurrentVelocity() {

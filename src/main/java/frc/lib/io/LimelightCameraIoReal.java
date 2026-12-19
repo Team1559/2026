@@ -34,25 +34,31 @@ public class LimelightCameraIoReal extends LimelightCameraIoBase {
         orientationPublisher = table.getDoubleArrayTopic("robot_orientation_set").publish();
         latencySubscriber = table.getDoubleTopic("tl").subscribe(0.0);
         megatag1Subscriber = table.getDoubleArrayTopic("botpose_wpiblue").subscribe(new double[0]);
-        megatag2Subscriber = table.getDoubleArrayTopic("botpose_orb_wpiblue").subscribe(new double[0]);
+        megatag2Subscriber =
+                table.getDoubleArrayTopic("botpose_orb_wpiblue").subscribe(new double[0]);
     }
 
     @Override
     protected void updateInputs(VisionInputs inputs) {
         // Update connection status based on whether an update has been seen in the last
         // 250ms
-        inputs.isConnected = RobotController.getMeasureMonotonicTime().minus(Nanoseconds.of(latencySubscriber.getLastChange())).lt(Milliseconds.of(250));
+        inputs.isConnected =
+                RobotController.getMeasureMonotonicTime()
+                        .minus(Nanoseconds.of(latencySubscriber.getLastChange()))
+                        .lt(Milliseconds.of(250));
 
         // Update orientation for MegaTag 2
-        orientationPublisher.accept(new double[] { yaw.get().getDegrees(), 0.0, 0.0, 0.0, 0.0, 0.0 });
-        NetworkTableInstance.getDefault().flush(); // Increases network traffic but recommended by Limelight
+        orientationPublisher.accept(new double[] {yaw.get().getDegrees(), 0.0, 0.0, 0.0, 0.0, 0.0});
+        NetworkTableInstance.getDefault()
+                .flush(); // Increases network traffic but recommended by Limelight
 
         // Read new pose observations from NetworkTables
         Set<Integer> tagIds = new LinkedHashSet<>();
         List<PoseObservation> poseObservations = new LinkedList<>();
 
         for (TimestampedDoubleArray rawSample : megatag1Subscriber.readQueue()) {
-            PoseObservation poseObservation = getPoseObservation(rawSample, PoseObservationType.MEGATAG_1);
+            PoseObservation poseObservation =
+                    getPoseObservation(rawSample, PoseObservationType.MEGATAG_1);
             if (poseObservation != null) {
                 poseObservations.add(poseObservation);
 
@@ -63,7 +69,8 @@ public class LimelightCameraIoReal extends LimelightCameraIoBase {
         }
 
         for (TimestampedDoubleArray rawSample : megatag2Subscriber.readQueue()) {
-            PoseObservation poseObservation = getPoseObservation(rawSample, PoseObservationType.MEGATAG_2);
+            PoseObservation poseObservation =
+                    getPoseObservation(rawSample, PoseObservationType.MEGATAG_2);
             if (poseObservation != null) {
                 poseObservations.add(poseObservation);
 
@@ -97,14 +104,17 @@ public class LimelightCameraIoReal extends LimelightCameraIoBase {
                         Units.degreesToRadians(rawLLArray[5])));
     }
 
-    private static PoseObservation getPoseObservation(TimestampedDoubleArray rawSample, PoseObservationType type) {
+    private static PoseObservation getPoseObservation(
+            TimestampedDoubleArray rawSample, PoseObservationType type) {
         if (rawSample.value.length == 0) {
             return null;
         }
         return new PoseObservation(
                 rawSample.timestamp * 1.0e-6 - rawSample.value[6] * 1.0e-3,
                 parsePose(rawSample.value),
-                (rawSample.value.length >= 18 && type == PoseObservationType.MEGATAG_1) ? rawSample.value[17] : 0.0,
+                (rawSample.value.length >= 18 && type == PoseObservationType.MEGATAG_1)
+                        ? rawSample.value[17]
+                        : 0.0,
                 (int) rawSample.value[7],
                 rawSample.value[9],
                 PoseObservationType.MEGATAG_1);

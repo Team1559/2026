@@ -1,5 +1,9 @@
 package frc.lib.subsystem.swerve;
 
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.config.PIDConstants;
+import com.pathplanner.lib.config.RobotConfig;
+import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.math.estimator.SwerveDrivePoseEstimator;
@@ -18,11 +22,6 @@ import org.wpilib.units.measure.AngularAcceleration;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.LinearAcceleration;
 import org.wpilib.units.measure.LinearVelocity;
-
-import com.pathplanner.lib.auto.AutoBuilder;
-import com.pathplanner.lib.config.PIDConstants;
-import com.pathplanner.lib.config.RobotConfig;
-import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 
 import frc.lib.core.LoggableSubsystem;
 import frc.lib.subsystem.vision.VisionConsumer;
@@ -53,23 +52,35 @@ public class SwerveDrive extends LoggableSubsystem implements VisionConsumer {
 
         for (int i = 0; i < locations.length; i++) {
             locations[i] = this.modules[i].getLocation();
-            positions[i] = new SwerveModulePosition(this.modules[i].getDistance(), this.modules[i].getAngle());
+            positions[i] =
+                    new SwerveModulePosition(
+                            this.modules[i].getDistance(), this.modules[i].getAngle());
         }
 
         this.kinematics = new SwerveDriveKinematics(locations);
-        this.estimator = new SwerveDrivePoseEstimator(kinematics, gyroYaw.get(), positions,
-                MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.BLUE
-                        ? new Pose2d(new Translation2d(), Rotation2d.fromDegrees(180))
-                        : new Pose2d()); // Changed the initial rotation
+        this.estimator =
+                new SwerveDrivePoseEstimator(
+                        kinematics,
+                        gyroYaw.get(),
+                        positions,
+                        MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.BLUE
+                                ? new Pose2d(new Translation2d(), Rotation2d.fromDegrees(180))
+                                : new Pose2d()); // Changed the initial rotation
 
         field = new Field2d();
         // SmartDashboard.putData("Field", field);  TODO: replace smart dashboard
     }
 
     public final void configureAuto(RobotConfig robotConfig) {
-        AutoBuilder.configure(this::getPosition, this::resetPose, this::getCurrentSpeed, this::driveRobotOriented,
-                new PPHolonomicDriveController(new PIDConstants(5), new PIDConstants(10)), robotConfig,
-                () -> MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED, this);
+        AutoBuilder.configure(
+                this::getPosition,
+                this::resetPose,
+                this::getCurrentSpeed,
+                this::driveRobotOriented,
+                new PPHolonomicDriveController(new PIDConstants(5), new PIDConstants(10)),
+                robotConfig,
+                () -> MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED,
+                this);
     }
 
     public void driveFieldOriented(ChassisVelocities speeds) {
@@ -103,18 +114,21 @@ public class SwerveDrive extends LoggableSubsystem implements VisionConsumer {
     private SwerveModulePosition[] getModulePositions() {
         SwerveModulePosition[] positions = new SwerveModulePosition[modules.length];
         for (int i = 0; i < positions.length; i++) {
-            positions[i] = new SwerveModulePosition(modules[i].getDistance(), modules[i].getAngle());
+            positions[i] =
+                    new SwerveModulePosition(modules[i].getDistance(), modules[i].getAngle());
         }
         return positions;
     }
 
-    public void setAccelerationLimits(double maxLinearAcceleration, Rotation2d maxRotationalAcceleration) {
+    public void setAccelerationLimits(
+            double maxLinearAcceleration, Rotation2d maxRotationalAcceleration) {
         this.maxLinearAcceleration = maxLinearAcceleration;
         this.maxRotationalAcceleration = maxRotationalAcceleration;
     }
 
     @Override
-    public void addVisionMeasurement(Pose2d estimatedPose2d, double timestamp, Matrix<N3, N1> standardDeviation) {
+    public void addVisionMeasurement(
+            Pose2d estimatedPose2d, double timestamp, Matrix<N3, N1> standardDeviation) {
         estimator.addVisionMeasurement(estimatedPose2d, timestamp, standardDeviation);
     }
 
@@ -134,25 +148,31 @@ public class SwerveDrive extends LoggableSubsystem implements VisionConsumer {
     private void drive() {
         ChassisVelocities currentChassisVelocities = getCurrentSpeed();
 
-        Translation2d currentLinearVelocity = new Translation2d(currentChassisVelocities.vx,
-                currentChassisVelocities.vy);
-        Translation2d targetLinearVelocity = new Translation2d(targetSpeed.vx,
-                targetSpeed.vy);
-        Translation2d targetLinearAcceleration = targetLinearVelocity.minus(currentLinearVelocity).div(ROBOT_PERIOD);
+        Translation2d currentLinearVelocity =
+                new Translation2d(currentChassisVelocities.vx, currentChassisVelocities.vy);
+        Translation2d targetLinearVelocity = new Translation2d(targetSpeed.vx, targetSpeed.vy);
+        Translation2d targetLinearAcceleration =
+                targetLinearVelocity.minus(currentLinearVelocity).div(ROBOT_PERIOD);
 
         if (targetLinearAcceleration.getNorm() > maxLinearAcceleration) {
-            targetLinearAcceleration = targetLinearAcceleration.div(targetLinearAcceleration.getNorm())
-                    .times(maxLinearAcceleration);
+            targetLinearAcceleration =
+                    targetLinearAcceleration
+                            .div(targetLinearAcceleration.getNorm())
+                            .times(maxLinearAcceleration);
         }
 
-        targetLinearVelocity = currentLinearVelocity.plus(targetLinearAcceleration.times(ROBOT_PERIOD));
+        targetLinearVelocity =
+                currentLinearVelocity.plus(targetLinearAcceleration.times(ROBOT_PERIOD));
 
-        Rotation2d currentRotationalVelocity = Rotation2d.fromRadians(currentChassisVelocities.omega);
+        Rotation2d currentRotationalVelocity =
+                Rotation2d.fromRadians(currentChassisVelocities.omega);
 
         Rotation2d targetRotationalVelocity = Rotation2d.fromRadians(targetSpeed.omega);
-        Rotation2d targetRotationalAcceleration = (Rotation2d
-                .fromRadians(targetRotationalVelocity.getRadians() - currentRotationalVelocity.getRadians()))
-                .div(ROBOT_PERIOD);
+        Rotation2d targetRotationalAcceleration =
+                (Rotation2d.fromRadians(
+                                targetRotationalVelocity.getRadians()
+                                        - currentRotationalVelocity.getRadians()))
+                        .div(ROBOT_PERIOD);
 
         // Use this math instead of WPIs built - in .plus() method, because the .plus()
         // method clamps the output from -pi to pi radians.
@@ -163,11 +183,16 @@ public class SwerveDrive extends LoggableSubsystem implements VisionConsumer {
                 targetRotationalAcceleration = maxRotationalAcceleration.times(-1);
             }
         }
-        targetRotationalVelocity = Rotation2d.fromRadians(
-                currentRotationalVelocity.getRadians() + (targetRotationalAcceleration.getRadians() * ROBOT_PERIOD));
+        targetRotationalVelocity =
+                Rotation2d.fromRadians(
+                        currentRotationalVelocity.getRadians()
+                                + (targetRotationalAcceleration.getRadians() * ROBOT_PERIOD));
 
-        ChassisVelocities accelLimitedSpeeds = new ChassisVelocities(targetLinearVelocity.getX(), targetLinearVelocity.getY(),
-                targetRotationalVelocity.getRadians());
+        ChassisVelocities accelLimitedSpeeds =
+                new ChassisVelocities(
+                        targetLinearVelocity.getX(),
+                        targetLinearVelocity.getY(),
+                        targetRotationalVelocity.getRadians());
 
         logger().debug("TargetVelocity", accelLimitedSpeeds);
 
@@ -221,13 +246,15 @@ public class SwerveDrive extends LoggableSubsystem implements VisionConsumer {
         private final LinearAcceleration maxLinearAccel;
         private final LinearVelocity maxLinearVelocity;
 
-        public SwerveConstraints(AngularVelocity swerveMaxAngularVelocity, AngularAcceleration swerveMaxAngularAccel,
-                LinearVelocity swerveMaxLinearVelocity, LinearAcceleration swerveMaxLinearAccel) {
+        public SwerveConstraints(
+                AngularVelocity swerveMaxAngularVelocity,
+                AngularAcceleration swerveMaxAngularAccel,
+                LinearVelocity swerveMaxLinearVelocity,
+                LinearAcceleration swerveMaxLinearAccel) {
             this.maxAngularAccel = swerveMaxAngularAccel;
             this.maxAngularVelocity = swerveMaxAngularVelocity;
             this.maxLinearAccel = swerveMaxLinearAccel;
             this.maxLinearVelocity = swerveMaxLinearVelocity;
-
         }
 
         public AngularAcceleration getMaxAngularAccel() {
@@ -245,7 +272,6 @@ public class SwerveDrive extends LoggableSubsystem implements VisionConsumer {
         public LinearVelocity getMaxLinearVelocity() {
             return maxLinearVelocity;
         }
-
     }
 
     public void neutralOutput() {

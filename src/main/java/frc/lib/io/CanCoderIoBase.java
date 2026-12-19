@@ -8,7 +8,7 @@ import frc.lib.core.LoggableIo;
 
 public class CanCoderIoBase extends LoggableIo<CanCoderIoBase.CanCoderIoInputs> {
     @AutoLog
-    public static abstract class CanCoderIoInputs implements LoggableInputs {
+    public abstract static class CanCoderIoInputs implements LoggableInputs {
         public Rotation2d rawAngle = Rotation2d.ZERO;
     }
 

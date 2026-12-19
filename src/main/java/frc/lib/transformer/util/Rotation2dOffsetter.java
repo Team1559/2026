@@ -5,7 +5,7 @@ import org.wpilib.units.measure.Angle;
 
 import frc.lib.transformer.Transformer;
 
-public class Rotation2dOffsetter implements Transformer<Rotation2d, Rotation2d>{
+public class Rotation2dOffsetter implements Transformer<Rotation2d, Rotation2d> {
     private Rotation2d offset;
 
     public Rotation2dOffsetter(Rotation2d offset) {

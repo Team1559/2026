@@ -28,14 +28,14 @@ public abstract class SwerveDriveCommand extends Command {
         if (driveRobotOriented) {
             swerveDrive.driveRobotOriented(chassisSpeeds);
         } else if (MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED) {
-            swerveDrive.driveFieldOriented(new ChassisVelocities(-1 * chassisSpeeds.vx,
-                    -1 * chassisSpeeds.vy,
-                    chassisSpeeds.omega));
+            swerveDrive.driveFieldOriented(
+                    new ChassisVelocities(
+                            -1 * chassisSpeeds.vx, -1 * chassisSpeeds.vy, chassisSpeeds.omega));
         } else {
             swerveDrive.driveFieldOriented(chassisSpeeds);
         }
     }
 
-    //sow the seeds of chassis speeds
+    // sow the seeds of chassis speeds
     protected abstract ChassisVelocities calculateChassisVelocities();
 }

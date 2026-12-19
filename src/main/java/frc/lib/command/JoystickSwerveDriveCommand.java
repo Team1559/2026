@@ -2,12 +2,11 @@ package frc.lib.command;
 
 import java.util.function.DoubleSupplier;
 
+import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.util.MathUtil;
 
 import frc.lib.subsystem.swerve.SwerveDrive;
 import frc.lib.subsystem.swerve.SwerveDrive.SwerveConstraints;
-
-import org.wpilib.math.kinematics.ChassisVelocities;
 
 public class JoystickSwerveDriveCommand extends SwerveDriveCommand {
     private final DoubleSupplier leftStickX;
@@ -16,7 +15,8 @@ public class JoystickSwerveDriveCommand extends SwerveDriveCommand {
     private final SwerveConstraints swerveConstraints;
     private final double deadband;
 
-    public JoystickSwerveDriveCommand(SwerveDrive swerveDrive,
+    public JoystickSwerveDriveCommand(
+            SwerveDrive swerveDrive,
             DoubleSupplier leftStickX,
             DoubleSupplier leftStickY,
             DoubleSupplier rightStickX,
@@ -53,7 +53,8 @@ public class JoystickSwerveDriveCommand extends SwerveDriveCommand {
 
         rotation = MathUtil.applyDeadband(rotation, deadband);
 
-        return new ChassisVelocities(swerveConstraints.getMaxLinearVelocity().times(x),
+        return new ChassisVelocities(
+                swerveConstraints.getMaxLinearVelocity().times(x),
                 swerveConstraints.getMaxLinearVelocity().times(y),
                 swerveConstraints.getMaxAngularVelocity().times(rotation));
     }

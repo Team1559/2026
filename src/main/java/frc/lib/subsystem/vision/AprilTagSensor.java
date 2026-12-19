@@ -9,17 +9,16 @@ public interface AprilTagSensor {
 
     boolean isConnected();
 
-    public record PoseObservation(double timestamp,
+    public record PoseObservation(
+            double timestamp,
             Pose3d pose,
             double ambiguity,
             int tagCount,
             double averageTagDistance,
-            PoseObservationType type) {
-    }
+            PoseObservationType type) {}
 
     public enum PoseObservationType {
         MEGATAG_1,
         MEGATAG_2
     }
-
 }

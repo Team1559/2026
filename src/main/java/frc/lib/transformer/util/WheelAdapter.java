@@ -33,7 +33,8 @@ public class WheelAdapter {
     }
 
     public Transformer<AngularAcceleration, LinearAcceleration> accelerationTransformer() {
-        return new PerRatio<>(RotationsPerSecondPerSecond.of(reductionRatio)
-            .div(circumference.per(Second).per(Second)));
+        return new PerRatio<>(
+                RotationsPerSecondPerSecond.of(reductionRatio)
+                        .div(circumference.per(Second).per(Second)));
     }
 }

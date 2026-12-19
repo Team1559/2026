@@ -63,9 +63,14 @@ public class Leds extends SubsystemBase {
     }
 
     private void renderProgressBar(DoubleSupplier progress) {
-        Color bg = MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.BLUE ? Color.ALICE_BLUE
-                : Color.DEEP_PINK;
-        Color fg = MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.BLUE ? Color.BLUE : Color.RED;
+        Color bg =
+                MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.BLUE
+                        ? Color.ALICE_BLUE
+                        : Color.DEEP_PINK;
+        Color fg =
+                MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.BLUE
+                        ? Color.BLUE
+                        : Color.RED;
 
         int width = 10;
 
