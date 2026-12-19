@@ -20,15 +20,13 @@ import org.wpilib.command2.CommandScheduler;
 import org.wpilib.driverstation.internal.DriverStationBackend;
 import org.wpilib.units.measure.Time;
 
-import frc.GitVersion;
+import frc.lib.util.GitProperties;
 
 public abstract class Robot extends LoggedRobot {
     private static final String ENVIRONMENT_VARIABLE = "AKIT_LOG_PATH";
     private static final String ADVANTAGE_SCOPE_FILE_NAME = "akit-log-path.txt";
     public static final Time LOOP_PERIOD = Seconds.of(0.02);
 
-    // setUseTiming is not meant to be overridden, and auto generated constants causing dead code
-    @SuppressWarnings({"java:S1699", "unused"})
     protected Robot() {
         super(LOOP_PERIOD.in(Seconds));
         DriverStationBackend.silenceJoystickConnectionAlert(true);
@@ -45,13 +43,13 @@ public abstract class Robot extends LoggedRobot {
             Logger.addDataReceiver(new NT4Publisher());
         }
 
-        Logger.recordMetadata("Git Branch", GitVersion.GIT_BRANCH);
-        Logger.recordMetadata("Git Commit Hash", GitVersion.GIT_SHA);
+        Logger.recordMetadata("Git Branch", GitProperties.GIT_BRANCH);
+        Logger.recordMetadata("Git Commit Hash", GitProperties.GIT_COMMIT_ID);
+        Logger.recordMetadata("Git Commit Date", GitProperties.GIT_COMMIT_TIME);
         Logger.recordMetadata(
                 "Uncommited Changes",
-                GitVersion.DIRTY != 0 ? "Uncommited Changes" : "All Changes Commited");
-        Logger.recordMetadata("Project Name", GitVersion.MAVEN_NAME);
-        Logger.recordMetadata("Build Date", GitVersion.BUILD_DATE);
+                GitProperties.GIT_DIRTY ? "Uncommited Changes" : "All Changes Commited");
+        Logger.recordMetadata("Build Date", GitProperties.BUILD_TIME);
         Logger.recordMetadata("Easter Egg", ":)"); // Leave as easter egg (hi/test)
 
         Logger.start();
